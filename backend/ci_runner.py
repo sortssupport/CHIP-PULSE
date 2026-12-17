@@ -93,6 +93,22 @@ async def _run_single_agent(
     os.chdir(agent_backend)
     try:
         await mod.kb_db.init_db()
+        framework_agent = getattr(mod, "agent", None)
+        if framework_agent is not None and hasattr(framework_agent, "spec"):
+            # Agents built on backend/core expose an IPAgent instance.
+            from core.agent import PipelineRun
+            await mod.llm_svc.check_health()
+            req = framework_agent.spec.run_request_model(mode=mode, port=port, baud=baud, ssh_host=ssh_host)
+            run = PipelineRun(framework_agent, req)
+            run.is_running = True
+            await run.run()
+            return {
+                "agent": slug.upper(),
+                "duration_s": round(time.time() - start_t, 3),
+                "summary": dict(framework_agent.counters),
+                "tests": list(framework_agent.executed_tests),
+                "analysis": dict(framework_agent.last_analysis),
+            }
         if slug in ("hdmi", "edp", "tft"):
             req = mod.RunRequest(mode=mode, port=port, ssh_host=ssh_host)
             pm = mod.PipelineManager(req)

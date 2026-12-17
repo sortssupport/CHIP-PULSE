@@ -1,6 +1,10 @@
 # UART AI Agent Configuration
 # All chip-specific, timeout, and LLM settings live here.
 
+llm:
+  # Max seconds to wait for one AI skill before falling back to the rule engine
+  skill_timeout_seconds: 45
+
 ollama:
   host: "http://localhost:11434"
   model: "qwen3.5:4b"
@@ -44,7 +48,7 @@ serial:
   default_baud: 115200
 
 execution:
-  default_mode: "simulation"   # "real" or "simulation"
+  default_mode: "real"         # "real" or "virtual_loopback"
   test_timeout_seconds: 30
   max_parallel_tests: 1
 
@@ -63,24 +67,3 @@ logging:
 scenarios_dir: "scenarios"
 prompts_dir: "prompts"
 profiles_path: "mcu_profiles.json"
-
-spi:
-  clock_speeds:
-    - 100000
-    - 250000
-    - 500000
-    - 1000000
-    - 2000000
-    - 4000000
-    - 8000000
-    - 10000000
-    - 16000000
-    - 20000000
-    - 25000000
-    - 32000000
-    - 40000000
-    - 50000000
-  default_speed: 1000000
-  probe_timeout_ms: 200
-  read_timeout_ms: 1000
-

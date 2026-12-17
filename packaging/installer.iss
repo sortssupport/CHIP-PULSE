@@ -70,6 +70,7 @@ Source: "..\backend\knowledge_base\*"; DestDir: "{app}\backend\knowledge_base"; 
 Source: "..\firmware\*"; DestDir: "{app}\firmware"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pyc,__pycache__,*.log,*.o,*.d"
 
 ; Helper Scripts, Shared Modules & CI Runner
+Source: "..\backend\core\*"; DestDir: "{app}\backend\core"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pyc,__pycache__"
 Source: "..\backend\shared\*"; DestDir: "{app}\backend\shared"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pyc,__pycache__"
 Source: "..\backend\backend_supervisor.py"; DestDir: "{app}\backend"; Flags: ignoreversion
 Source: "..\backend\ci_runner.py"; DestDir: "{app}\backend"; Flags: ignoreversion
