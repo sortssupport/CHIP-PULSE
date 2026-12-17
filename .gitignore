@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / frontend build
+node_modules/
+frontend/dist/
+
+# Packaging outputs
+packaging/build/
+packaging/dist/
+packaging/dist_electron/
+packaging/installer_output/
+
+# Firmware build outputs
+firmware/build/
+
+# Runtime data (knowledge bases, uploads, logs, caches)
+*.db
+*.sqlite
+uploads/
+logs/
+*.log
+ai_board_cache.json

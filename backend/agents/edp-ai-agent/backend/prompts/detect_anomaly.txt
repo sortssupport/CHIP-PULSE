@@ -1,0 +1,1 @@
+Detect anomalies in eDP metric time series (AUX retry count spikes, CR lock drops). Output JSON matching the anomalies schema.

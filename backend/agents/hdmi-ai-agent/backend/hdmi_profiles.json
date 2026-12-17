@@ -1,0 +1,12 @@
+{
+  "profiles": [
+    {
+      "name": "HDMI 2.0 4K Controller",
+      "version": "2.0",
+      "max_tmds_clock_mhz": 594.0,
+      "supported_resolutions": ["1080p@60Hz", "4K@60Hz", "1440p@120Hz"],
+      "audio_codecs": ["LPCM", "Dolby_Digital", "DTS"],
+      "features": ["TMDS", "DDC_EDID", "HPD", "CEC", "HDCP_2.2"]
+    }
+  ]
+}

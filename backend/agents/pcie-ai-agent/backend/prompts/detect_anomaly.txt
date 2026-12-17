@@ -1,0 +1,27 @@
+You are an anomaly detection engine for PCIe communication metrics.
+
+Given the following time-series telemetry data from a PCIe peripheral, identify any anomalies.
+
+## Input
+Metrics Time Series:
+{metrics_timeseries}
+
+## Output
+Return a JSON object with this exact schema:
+{{
+  "anomalies": [
+    {{
+      "timestamp": "ISO timestamp or sample index",
+      "metric": "Which metric is anomalous (e.g. latency, error_rate, throughput, dma_bandwidth, aer_count)",
+      "value": 123.4,
+      "expected_range": "10-50",
+      "severity": "low|medium|high|critical",
+      "explanation": "What this anomaly likely indicates",
+      "possible_causes": ["Cause 1", "Cause 2"]
+    }}
+  ],
+  "summary": "Overall health assessment of the PCIe link",
+  "health_score": 0.85
+}}
+
+Look for: sudden DMA latency spikes, AER uncorrectable/correctable error rate increases, TLP throughput drops, LTSSM retraining loops, ASPM exit latency delays, and DMA descriptor completion stalls.

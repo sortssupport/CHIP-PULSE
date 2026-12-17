@@ -1,0 +1,11 @@
+{
+  "profiles": [
+    {
+      "name": "TFT LCD Parallel RGB565 Core",
+      "version": "1.0",
+      "max_pixel_clock_mhz": 75.0,
+      "supported_resolutions": ["480x272", "800x480", "1024x600"],
+      "features": ["RGB565", "RGB888", "VSYNC_HSYNC", "LTDC_FIFO", "PWM_BACKLIGHT"]
+    }
+  ]
+}

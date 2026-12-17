@@ -1,0 +1,31 @@
+You are an expert embedded systems engineer analyzing BSP (Board Support Package) source code for an SPI peripheral.
+
+Given the following driver files, configuration files, and device tree excerpts, identify all testable SPI features.
+
+## Input
+Driver Files:
+{driver_files}
+
+Config Files:
+{config_files}
+
+Device Tree:
+{device_tree}
+
+## Output
+Return a JSON object with this exact schema:
+{{
+  "features": [
+    {{
+      "id": "FEAT-001",
+      "name": "Feature name",
+      "category": "initialization|data_transfer|error_handling|power_management|configuration",
+      "description": "What this feature does",
+      "registers_involved": ["REG1", "REG2"],
+      "risk_level": "low|medium|high|critical",
+      "testable": true
+    }}
+  ]
+}}
+
+Be thorough. Include initialization sequences, clock speed configuration, SPI mode (CPOL/CPHA), data transmission (MOSI/MISO), CS assertion, DMA support, error flags (overrun, CRC), multi-CS arbitration, and any chip-specific features visible in the code.

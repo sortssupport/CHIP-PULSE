@@ -1,0 +1,29 @@
+You are a technical report writer for embedded systems validation.
+
+Generate a comprehensive, human-readable validation report in Markdown format.
+
+## Input
+All Test Results:
+{all_results}
+
+## Output
+Return a JSON object with this exact schema:
+{{
+  "title": "EMMC Validation Report",
+  "summary": "Executive summary paragraph",
+  "total_tests": 25,
+  "passed": 20,
+  "failed": 3,
+  "blocked": 2,
+  "pass_rate": 80.0,
+  "sections": [
+    {{
+      "heading": "Section title",
+      "content": "Markdown content for this section"
+    }}
+  ],
+  "recommendations": ["List of actionable recommendations"],
+  "markdown": "Full markdown report content"
+}}
+
+Include sections for: Executive Summary, Test Environment, Results by Category, Failed Test Details with Root Causes, Coverage Analysis, Anomaly Summary, and Recommendations.

@@ -1,0 +1,5 @@
+{
+  "name": "Corrupted Baud",
+  "description": "Output when receiver baud doesn't match transmitter",
+  "data": "\\u0000\\u0000b\\u0000\\u000b\\u0000b\\u0000b\\u0000\\u000b\\u0000"
+}

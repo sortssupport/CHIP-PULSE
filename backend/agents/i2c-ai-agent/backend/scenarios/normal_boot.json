@@ -1,0 +1,5 @@
+{
+  "name": "Normal Boot Sequence",
+  "description": "Standard ESP32 boot log at 115200",
+  "data": "ets Jun  8 2016 00:22:57\r\n\r\nrst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\nconfigsip: 0, SPIWP:0xee\r\nclk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00\r\nmode:DIO, clock div:1\r\nload:0x3fff0030,len:7084\r\nho 0 tail 12 room 4\r\nload:0x40078000,len:15580\r\nho 0 tail 12 room 4\r\nload:0x40080400,len:3816\r\nentry 0x4008064c\r\nI (30) boot: ESP-IDF v4.4.2\r\n>>> "
+}

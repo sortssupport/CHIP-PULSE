@@ -1,0 +1,85 @@
+# SPI AI Validation Agent Implementation Plan
+
+This plan outlines the architecture and steps to build the SPI AI Validation Agent alongside the existing UART Agent, reusing the underlying LLM, Knowledge Base, and UI shell infrastructure.
+
+## User Review Required
+> [!IMPORTANT]
+> **Shared Backend Infrastructure Architecture**
+> The current `llm_service.py`, `learning_loop.py`, `rule_engine.py`, and `knowledge_base` are located inside `uart-ai-agent/backend/`. To "reuse" them without duplicating code, we have three options:
+> 1. **(Recommended)** Move the shared services into a generic `shared_backend/` folder, and have both `uart-ai-agent` and `spi-ai-agent` import from it.
+> 2. Create `spi-ai-agent/backend/` and use `sys.path.append('../../uart-ai-agent/backend')` to import the services directly from the UART folder.
+> 3. Combine both agents into a single FastApi backend `ai-validation-agent` that exposes both `/api/uart/...` and `/api/spi/...` routes.
+> 
+> *I will proceed with option 2 for minimum friction unless you prefer otherwise.*
+
+## Open Questions
+> [!WARNING]
+> 1. **SPI Hardware Abstraction:** For `spi_executor.py` Mode 1 (Real Hardware), should I use Python's `spidev` module as the default abstraction, or do you have a preferred USB-SPI bridge library (e.g., PyFtdi)? (I will default to `spidev` with a simulated mock fallback for Windows/development).
+> 2. **Rule Engine Fallback:** Should I also update `rule_engine.py` to support SPI-specific fallback rules if the LLM is down, or can we just update the prompts in `llm_service.py`?
+
+## Proposed Changes
+
+### spi-ai-agent/backend
+
+#### [NEW] `spi_discovery.py`
+- Implements `discover()` to scan for SPI buses.
+- Scans CS lines, probes speeds (100kHz to 50MHz).
+- Cycles CPOL/CPHA modes 0-3, checking for valid JEDEC ID (0x9F) or WHOAMI signatures.
+- Detects Bit Order (MSB/LSB) and active-low/high CS.
+- Returns a list of `{bus, cs_line, clock_speed, mode, bit_order, device_guess, confidence}`.
+
+#### [NEW] `spi_device_profiles.json`
+- Stores known chip signatures (e.g., JEDEC IDs for Flash, WHOAMI registers for sensors).
+- Provides default clock speeds and modes for known chip families.
+
+#### [NEW] `spi_executor.py`
+- Implements `SPIExecutor` class with `connect()`, `execute_test()`, and `disconnect()`.
+- **Mode 1 (Real):** Uses `spidev` to perform full-duplex transfers.
+- **Mode 2 (Simulated):** Reads from `scenarios/*.json` to mock floating MISO, mode mismatches, and valid JEDEC reads.
+
+#### [NEW] `main.py`
+- Exposes FastApi routes `/api/spi/discover`, `/api/spi/run`, `/api/spi/stop`, `/api/spi/status`.
+- Orchestrates the 4-stage pipeline identically to the UART agent, dispatching to SPI LLM prompts.
+
+### spi-ai-agent/backend/prompts
+
+#### [NEW] `spi_analyze_bsp.txt`
+- Prompts LLM to extract SPI-specific testable features (Flash read/write, Multi-CS arbitration).
+
+#### [NEW] `spi_generate_test_cases.txt`
+- Generates 30+ tests covering SPI Functional, Negative, and Stress categories.
+- Covers floating MISO, CS glitching, clock limits, and burst transfers.
+
+#### [NEW] `spi_root_cause_analysis.txt`
+- Analyzes failed SPI tests, specifically looking for clock-mode mismatch, setup/hold timing violations, and MISO tri-state issues.
+
+*(Additional prompts for prioritization, output analysis, anomaly detection, report generation will be created or adapted for SPI context).*
+
+### uart-ai-agent/backend
+
+#### [MODIFY] `llm_service.py`
+- Modify `LLMService` to accept an optional `protocol` parameter (defaulting to `"uart"`) so it knows whether to load `prompts/analyze_bsp.txt` or `prompts/spi_analyze_bsp.txt`.
+
+#### [MODIFY] `knowledge_base/db.py`
+- Add new tables/collections for `spi_device_profiles`, `spi_test_library`, and `spi_past_results`.
+
+### mcu-validation-dashboard/src
+
+#### [MODIFY] `App.jsx`
+- Add "SPI Agent" card to the IP/Interface Agents grid.
+
+#### [NEW] `components/AgentPopup/SPIAgentPopup.jsx`
+- Reuses the existing `<PipelineCard>` component.
+- Binds to `/api/spi/*` endpoints.
+- Replaces UART driver interface UI with **SPI Bus Interface** showing Mode, Speed, CS Line, and Bit Order.
+
+## Verification Plan
+
+### Automated Tests
+- Run `python spi-ai-agent/backend/main.py --mode simulation` and trigger a test pipeline from the dashboard.
+- Verify that `spi_executor.py` successfully mocks SPI responses and triggers LLM output evaluation.
+- Verify `spi_discovery.py` can auto-detect a mocked SPI flash chip in simulation mode.
+
+### Manual Verification
+- Review the generated SPI test cases to ensure they focus on duplex data corruption, CS timing, and CPOL/CPHA mismatches.
+- Ensure the Frontend dashboard displays live SPI signal configurations and MISO/MOSI traces.

@@ -1,0 +1,239 @@
+# UART AI Validation Agent — Full Implementation Plan
+
+## Overview
+
+Build a complete **full-stack AI Validation Agent** for UART BSP testing, structured as a 4-stage pipeline:
+
+```
+[AI Brain] → [Test Planning] → [Test Execution] → [Test Evaluation] → [Test Results] → [Knowledge Base]
+                                         ↑ Continuous Learning & Improvement ↑
+```
+
+The backend lives at `f:\office\main_project\uart-ai-agent\backend\` (Python/FastAPI).  
+The frontend popup components live inside the existing dashboard at `mcu-validation-dashboard\src\components\AgentPopup\`.
+
+---
+
+## Phase 1 — Project Scaffold & Configuration
+
+### Backend scaffold
+
+#### [NEW] `uart-ai-agent/backend/main.py`
+FastAPI app with CORS, WebSocket `/ws/pipeline` endpoint, and REST routes.
+
+#### [NEW] `uart-ai-agent/backend/config.yaml`
+Single config file: Ollama host/model, baud list, timeouts, DB path, scenario dir.
+
+#### [NEW] `uart-ai-agent/backend/requirements.txt`
+`fastapi`, `uvicorn[standard]`, `pyserial`, `pyyaml`, `aiosqlite`, `httpx`, `python-multipart`.
+
+#### [NEW] `uart-ai-agent/backend/mcu_profiles.json`
+Extensible MCU database: chip family, default baud, supported bauds, prompt patterns, boot banners.
+
+#### [NEW] `uart-ai-agent/README.md`
+Install Ollama, pull model, install deps, run backend + frontend.
+
+---
+
+## Phase 2 — Serial Discovery & Auto-Configuration
+
+#### [NEW] `uart-ai-agent/backend/serial_discovery.py`
+- `discover_ports()` → enumerate COM ports via `serial.tools.list_ports`.
+- `auto_detect_baud(port, baud_list, timeout)` → open port at each candidate rate, score response:
+  - **Heuristic**: ratio of printable ASCII vs garbage bytes.
+  - **Pattern**: regex against known boot banners (U-Boot, FreeRTOS, ESP-IDF, Zephyr, STM32 HAL).
+  - **Framing**: check parity/framing errors from the UART driver.
+- `detect_mcu_identity(port_info, banner)` → parse VID/PID from `hwid`, match against `mcu_profiles.json`.
+- `active_probe(port, baud)` → toggle RTS/DTR, send benign byte, check ACK/echo.
+- REST: `GET /api/uart/discover` → `[{port, baud, confidence, mcu_guess, hwid}]`.
+
+---
+
+## Phase 3 — Ollama LLM Integration
+
+#### [NEW] `uart-ai-agent/backend/llm_service.py`
+- Wrap `httpx.AsyncClient` calls to Ollama (`/api/generate`, `/api/chat`), configurable model.
+- 8 LLM "skills", each with a prompt template + JSON-schema output (Ollama `format: json`):
+  1. `analyze_bsp(driver_files, config_files, device_tree)` → testable features
+  2. `map_requirements(features)` → testable items with priority/risk
+  3. `generate_test_cases(testable_items, mcu_profile)` → functional/negative/stress cases
+  4. `prioritize_tests(test_cases, past_results)` → ordered list
+  5. `analyze_output(raw_log, expected_pattern)` → pass/fail/blocked + reasoning
+  6. `detect_anomaly(metrics_timeseries)` → anomaly flags + explanation
+  7. `root_cause_analysis(failed_test, logs, mcu_profile, past_failures)` → root cause + fix
+  8. `generate_report(all_results)` → markdown summary
+- **Streaming**: all calls stream tokens via WebSocket so the UI shows live "AI thinking".
+- **Fallback**: if Ollama unreachable, use deterministic rule engine; flag results as `rule-based` vs `ai-based`.
+
+#### [NEW] `uart-ai-agent/backend/prompts/`
+One `.txt` file per skill (8 files). Prompt templates with `{placeholder}` variables.
+
+#### [NEW] `uart-ai-agent/backend/rule_engine.py`
+Deterministic fallback for each LLM skill (regex matching, threshold-based anomaly detection, etc.).
+
+---
+
+## Phase 4 — Test Execution Engine
+
+#### [NEW] `uart-ai-agent/backend/uart_executor.py`
+- **Mode 1: Real MCU (Hardware-in-the-Loop)**
+  - Open discovered port + baud via `pyserial`.
+  - Send stimulus bytes per test case, capture raw response within timeout.
+  - Log RTT, byte-level trace, parity/framing error counts.
+  - Auto-detect line discipline (CR/LF, echo on/off).
+- **Mode 2: Simulation (No MCU)**
+  - Use `pyserial`'s `loop://` or software virtual pair.
+  - Replay canned MCU behaviors from `scenarios/*.json` (normal boot, corrupted baud, noisy line, no response, partial response).
+  - Optional: LLM-as-MCU-emulator for exploratory testing.
+- Both modes output identical data structures so the rest of the pipeline is mode-agnostic.
+
+#### [NEW] `uart-ai-agent/backend/scenarios/`
+JSON scenario files: `normal_boot.json`, `slow_boot.json`, `corrupted_baud.json`, `noisy_line.json`, `no_response.json`, `partial_response.json`.
+
+---
+
+## Phase 5 — Knowledge Base
+
+#### [NEW] `uart-ai-agent/backend/knowledge_base/models.py`
+SQLAlchemy/dataclass models: `TestCase`, `Rule`, `PastResult`, `AIModelRecord`.
+
+#### [NEW] `uart-ai-agent/backend/knowledge_base/db.py`
+- SQLite (aiosqlite) with tables: `test_library`, `rules`, `past_results`, `ai_models`.
+- CRUD operations: `save_test_cases()`, `get_past_results()`, `save_run()`, `get_rules()`.
+- Versioning: every write is append-only with timestamps.
+
+---
+
+## Phase 6 — Continuous Learning Loop
+
+#### [NEW] `uart-ai-agent/backend/learning_loop.py`
+- After each run: mine `past_results` for recurring failures / flaky tests.
+- Ask LLM to propose new test cases, refined rules, or adjusted baud heuristics.
+- A/B validate against historical logs before promoting.
+- REST: `GET /api/uart/learning/suggestions`, `POST /api/uart/learning/promote/{id}`.
+- Auto-promote only above configurable confidence threshold.
+
+---
+
+## Phase 7 — FastAPI Wiring (`main.py`)
+
+#### [MODIFY] `uart-ai-agent/backend/main.py`
+Wire all modules together with these endpoints:
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/api/uart/discover` | Serial port discovery |
+| POST | `/api/uart/run` | Start full pipeline (mode: real/sim) |
+| POST | `/api/uart/stop` | Abort running pipeline |
+| GET | `/api/uart/status` | Current pipeline state |
+| GET | `/api/uart/models` | Available Ollama models |
+| POST | `/api/uart/models/select` | Select Ollama model |
+| GET | `/api/uart/profiles` | MCU profiles list |
+| POST | `/api/uart/profiles` | Save new MCU profile |
+| GET | `/api/uart/knowledge/tests` | Test library |
+| GET | `/api/uart/knowledge/results` | Past results |
+| GET | `/api/uart/learning/suggestions` | Learning suggestions |
+| POST | `/api/uart/learning/promote/{id}` | Promote suggestion |
+| GET | `/api/uart/report` | Generate report (PDF/MD) |
+| WS | `/ws/pipeline` | Real-time pipeline events |
+
+WebSocket event types streamed to frontend:
+```json
+{ "stage": "planning|execution|evaluation|results",
+  "substage": "bsp_analysis|requirement_mapping|...",
+  "status": "idle|running|done|error",
+  "data": { ... },
+  "llm_stream": "partial token text..." }
+```
+
+---
+
+## Phase 8 — Frontend Popup (React, matches existing dark theme)
+
+> [!IMPORTANT]
+> The frontend uses **vanilla CSS** (matching the existing `global.css` design system), NOT Tailwind. The prompt mentioned Tailwind but your existing dashboard uses vanilla CSS with CSS custom properties. I will match the existing design system exactly.
+
+#### [NEW] `mcu-validation-dashboard/src/components/AgentPopup/UARTAgentPopup.jsx`
+Full-screen modal. Layout:
+- **Top toolbar**: Mode toggle (Real ⟷ Sim), Port+Baud display, MCU profile dropdown, Ollama model selector + status, Run/Stop/Re-run buttons.
+- **Main area**: AI Brain icon on left → 4 vertical pipeline columns → Knowledge Base panel on right.
+- **Bottom band**: Continuous Learning & Improvement bar.
+
+#### [NEW] `mcu-validation-dashboard/src/components/AgentPopup/PipelineColumn.jsx`
+Reusable column component. Takes column config (title, color, substages). Each substage card shows:
+- Live status indicator (idle/running/done/error) from WebSocket.
+- Clickable to expand raw LLM I/O or serial trace.
+
+#### [NEW] `mcu-validation-dashboard/src/components/AgentPopup/SubstageCard.jsx`
+Individual pipeline substage card with status glow, expand/collapse, streaming LLM output.
+
+#### [NEW] `mcu-validation-dashboard/src/components/AgentPopup/KnowledgeBasePanel.jsx`
+Right-side panel showing test library count, rules, past results, AI model info. Bidirectional arrows.
+
+#### [NEW] `mcu-validation-dashboard/src/components/AgentPopup/LearningBand.jsx`
+Bottom band: learning status, suggestions count, promote actions.
+
+#### [NEW] `mcu-validation-dashboard/src/components/AgentPopup/Toolbar.jsx`
+Top control bar: mode toggle, port/baud, MCU profile, Ollama model, run controls.
+
+#### [NEW] `mcu-validation-dashboard/src/hooks/useAgentSocket.js`
+WebSocket hook. Connects to `ws://localhost:8000/ws/pipeline`. Dispatches stage/substage status updates to a `useReducer` state tree.
+
+#### [NEW] `mcu-validation-dashboard/src/components/AgentPopup/agentPopup.css`
+Scoped CSS for the popup. Uses existing CSS variables. Color-coded columns: purple (planning), blue (execution), green (evaluation), red/pink (results).
+
+#### [MODIFY] `mcu-validation-dashboard/src/App.jsx`
+- Import `UARTAgentPopup`.
+- When `activeAgent === 'UART Agent'`, render `<UARTAgentPopup onClose={...} />`.
+
+#### [MODIFY] `mcu-validation-dashboard/src/services/api.js`
+- Remove the polling `getAgents()` try/catch for `/api/agent/status` (old endpoint).
+- Replace with calls to `/api/uart/status` and `/api/uart/discover`.
+
+#### [MODIFY] `mcu-validation-dashboard/vite.config.js`
+- Re-add proxy: `/api` → `http://localhost:8000`.
+
+---
+
+## Open Questions
+
+> [!WARNING]
+> **Tailwind vs Vanilla CSS**: Your prompt says "React + Tailwind", but your existing dashboard uses **vanilla CSS** with CSS custom properties (`global.css`). I will use **vanilla CSS** to match the existing design system. If you truly want Tailwind, let me know and I'll set it up, but it would create a style mismatch with your existing components.
+
+> [!IMPORTANT]
+> **Ollama Model**: Your prompt mentions both `llama3.1` and `qwen2.5-coder` as defaults. I'll default to `qwen2.5-coder:7b` (better for code/structured output) but make it configurable in `config.yaml` and selectable from the UI dropdown. Is that acceptable?
+
+> [!NOTE]
+> **Unit Tests**: I'll include unit tests for the baud-detection scorer and one simulation-mode integration test in `uart-ai-agent/backend/tests/`. These will run without real hardware.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+```bash
+cd uart-ai-agent/backend
+python -m pytest tests/ -v
+```
+
+### Manual Verification
+1. Start backend: `cd uart-ai-agent/backend && python main.py --mode sim`
+2. Start frontend: `cd mcu-validation-dashboard && npm run dev`
+3. Open `http://localhost:5173`, click **Run** on UART Agent card → popup opens.
+4. Verify all 4 pipeline columns animate through idle→running→done.
+5. Verify Knowledge Base panel updates.
+6. Verify report download works.
+
+---
+
+## Execution Order
+
+1. **Phase 1**: Scaffold + config
+2. **Phase 2**: Serial discovery
+3. **Phase 3**: LLM service + prompts + rule engine fallback
+4. **Phase 4**: Test executor (sim mode first)
+5. **Phase 5**: Knowledge base (SQLite)
+6. **Phase 6**: Learning loop
+7. **Phase 7**: Wire everything in `main.py`
+8. **Phase 8**: Frontend popup + WebSocket hook + App.jsx integration
+9. **Verify**: Run simulation-mode integration test end-to-end

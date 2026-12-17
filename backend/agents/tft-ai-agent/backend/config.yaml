@@ -1,0 +1,12 @@
+agent:
+  name: "TFT Agent"
+  port: 8011
+  protocol: "TFT"
+
+groq:
+  model: "llama-3.3-70b-versatile"
+  # api_key: "OLD_KEY"
+  api_key: ""
+
+execution:
+  default_mode: "simulation"

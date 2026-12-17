@@ -1,0 +1,24 @@
+{
+  "Winbond_W25Q": {
+    "chip_family": "W25Q",
+    "description": "Winbond standard SPI Flash",
+    "default_clock_hz": 10000000,
+    "default_mode": {"cpol": 0, "cpha": 0},
+    "default_bit_order": "MSB",
+    "identification_sequence": {
+      "command": [159, 0, 0, 0],
+      "expected_signature": [0, 239, 64, 21]
+    }
+  },
+  "Generic_Sensor_WHOAMI": {
+    "chip_family": "Generic Sensor",
+    "description": "Sensor expecting WHO_AM_I (0x0F)",
+    "default_clock_hz": 1000000,
+    "default_mode": {"cpol": 1, "cpha": 1},
+    "default_bit_order": "MSB",
+    "identification_sequence": {
+      "command": [143, 0],
+      "expected_signature": [0, 51]
+    }
+  }
+}

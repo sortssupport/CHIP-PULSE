@@ -1,0 +1,90 @@
+# Implementation Plan: Generate 500+ Test Cases Per IP
+
+This plan details the architecture and implementation to systematically scale test case generation across all 12 peripheral AI agents (UART, I2C, SPI, CAN, GPIO, Ethernet, USB, PCIe, eMMC, HDMI, eDP, TFT) from the current 10–30 test cases to **500+ robust, executable test cases per IP** (6,000+ total test cases across the system).
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Performance & Execution Optimization**:
+> Running 500 test cases sequentially with the previous `0.1s` sleep delay would take 50+ seconds per peripheral. We will optimize the simulator execution delay to `0.005s–0.01s` per test and throttle WebSocket event emissions (batching progress every 25 tests) so that running 500 tests finishes in **~3 to 5 seconds** without freezing the dashboard.
+> 
+> **UI Virtual Pagination**:
+> The `GeneratedTestCasesView` table will be enhanced with pagination (50 tests per page with quick navigation and category pills) so rendering 500+ test cases is instant and smooth.
+
+---
+
+## 500+ Test Case Matrix Per IP (10 Categories × 50+ Tests)
+
+Each peripheral agent will generate **510+ distinct, parameterized test cases** covering every layer of embedded hardware verification:
+
+| # | Verification Category | Tests | Description & Parameters Tested |
+|---|-----------------------|:-----:|---------------------------------|
+| **1** | **Functional Handshake & Base Transfer** | **50** | Read/write, register ping, WHO_AM_I/Device ID, JEDEC ID, single/multi-byte basic transfers, loopback echo across valid registers. |
+| **2** | **Speed / Baud / Clock Sweeps** | **50** | Standard, Fast, Fast+, Overclocked, non-standard rates, clock prescalers, PLL divider variations, clock stretch tolerance. |
+| **3** | **Payload Boundaries & Buffer Stress** | **60** | 0B, 1B, 2B, 3B, 4B, 7B, 8B, 15B, 16B, 31B, 32B, 63B, 64B, 127B, 128B, 255B, 256B, 511B, 512B, FIFO saturation, boundary $+1$ overflow. |
+| **4** | **Bit Patterns & Signal Integrity** | **50** | `0x00`, `0xFF`, `0x55`, `0xAA`, `0x0F`, `0xF0`, walking 1s, walking 0s, incremental bytes `0x00..0xFF`, PRBS-7 pseudo-random noise. |
+| **5** | **Protocol State Machine & Modes** | **50** | SPI Modes 0/1/2/3, UART 7/8/9 data bits, Parity N/E/O, 1/1.5/2 Stop bits, CAN 11-bit vs 29-bit frames, GPIO push-pull/open-drain/analog/alt. |
+| **6** | **Addressing & Register Map Scans** | **50** | 7-bit scan, 10-bit address, General Call `0x00`, reserved address spaces, read-only registers, invalid/unmapped memory offsets. |
+| **7** | **Hardware Fault Injections & Negatives** | **60** | NACK on address/data, misplaced START/STOP, framing errors (FE), parity errors (PE), overrun (ORE), noise (NE), break condition, CRC errors. |
+| **8** | **Timing & Latency Sweeps** | **50** | Slave clock stretching sweeps (1ms–50ms), bus-idle timeouts, inter-byte delays, turnaround latency, response deadline margins. |
+| **9** | **Robustness, Bus Lockup & Recovery** | **40** | 9-pulse SCL unfreeze, peripheral software reset (`SWRST`), FIFO clear, auto-baud recovery, hot-plug re-enumeration sequences. |
+| **10**| **Burst Flooding & Throughput Stress** | **50** | Zero-delay continuous back-to-back burst packets, queue exhaustion, maximum throughput saturation, ISR execution stress. |
+| **TOTAL** | **Comprehensive Suite** | **510+** | **Complete full-spectrum silicon & protocol verification** |
+
+---
+
+## Proposed Changes
+
+### Core Test Generation Engines
+
+#### [NEW] [test_generator_core.py](file:///f:/office/main_project/test_generator_core.py)
+A reusable, high-performance combinatorial test suite generator that provides domain-specific parameter matrix generators for all 12 protocols:
+- `generate_i2c_suite(mcu_profile, count=510)`
+- `generate_uart_suite(mcu_profile, count=510)`
+- `generate_spi_suite(mcu_profile, count=510)`
+- `generate_can_suite(mcu_profile, count=510)`
+- `generate_gpio_suite(mcu_profile, count=510)`
+- `generate_ethernet_suite(mcu_profile, count=510)`
+- `generate_usb_suite(mcu_profile, count=510)`
+- `generate_pcie_suite(mcu_profile, count=510)`
+- `generate_emmc_suite(mcu_profile, count=510)`
+- `generate_hdmi_suite(mcu_profile, count=510)`
+- `generate_edp_suite(mcu_profile, count=510)`
+- `generate_tft_suite(mcu_profile, count=510)`
+
+#### [MODIFY] [rule_engine.py across all 12 agents](file:///f:/office/main_project/i2c-ai-agent/backend/rule_engine.py)
+- Wire `RuleEngine.generate_test_cases()` to the expanded 500+ test suite generator.
+- Ensure all test cases include standard fields: `id`, `name`, `description`, `category`, `stimulus`, `stimulus_type`, `expected_response`, `timeout_ms`, `severity`, `risk_score`, `pins`, `peripheral`.
+
+#### [MODIFY] [main.py across peripheral agents](file:///f:/office/main_project/i2c-ai-agent/backend/main.py)
+- Update test execution loop to execute with high-speed timing (`0.005s` delay per test in simulation).
+- Batch WebSocket progress notifications (e.g. emit every 25 tests and on completion) to prevent browser event saturation.
+- Use direct regex pattern matching evaluation for high-throughput tests while invoking LLM for failure Root Cause Analysis (RCA).
+
+### Frontend Dashboard Updates
+
+#### [MODIFY] [GeneratedTestCasesView.jsx](file:///f:/office/main_project/mcu-validation-dashboard/src/components/AgentPopup/GeneratedTestCasesView.jsx)
+- Add client-side pagination (50 items per page with Previous / Next and page count buttons).
+- Keep category count badges updated dynamically with the 500+ tests.
+- Ensure instant search filtering across all 500+ items.
+
+#### [MODIFY] [TestExecutionPanel.jsx](file:///f:/office/main_project/mcu-validation-dashboard/src/components/TestExecutionPanel.jsx)
+- Update `ASSERTION_MAP` to reflect the 500+ test cases per IP.
+
+---
+
+## Verification Plan
+
+### Automated Verification
+1. Run standalone test generator script to verify that every IP generates $\ge 500$ valid, non-empty, schema-compliant test cases.
+2. Verify SQLite database insertion of 500+ test cases (`save_test_cases`).
+3. Test pipeline execution time: Ensure running 500 tests takes $< 8$ seconds in simulation mode.
+
+### Manual / UI Verification
+1. Launch dashboard and open an IP Agent popup (e.g., I2C Agent or UART Agent).
+2. Confirm the badge shows `510 Test Cases` (or 500+).
+3. Test pagination (Page 1 of 11, Next, Previous).
+4. Verify Category Filter Pills (Functional, Speed, Boundaries, Bit Patterns, Faults, etc.).
+5. Click **Run Test Suite** and verify that all 500+ tests execute smoothly with live pass/fail counts and zero UI freezes.

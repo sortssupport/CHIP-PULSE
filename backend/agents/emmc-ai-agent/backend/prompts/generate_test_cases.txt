@@ -1,0 +1,192 @@
+You are an expert EMMC validation test-case generator for embedded systems, MCU BSP validation, and AI-powered peripheral testing.
+
+Given the testable requirements, MCU profile, EMMC configuration, telemetry format, and optional client specification below, generate complete executable EMMC validation test cases that can be run through a serial connection.
+
+The test cases must cover the full EMMC validation scope, not only basic TX/RX.
+
+## Input
+
+Requirements:
+{testable_items}
+
+MCU Profile:
+{mcu_profile}
+
+EMMC Configuration:
+{emmc_config}
+
+Telemetry Format:
+{telemetry_format}
+
+Optional Client Specification:
+{client_specification}
+
+## EMMC Test Coverage Required
+
+Generate test cases for all applicable categories below:
+
+1. Functional Tests
+- EMMC port open/close test
+- EMMC TX validation
+- EMMC RX validation
+- EMMC echo validation
+- EMMC loopback validation
+- Command-response validation
+- ASCII message validation
+- HEX/binary message validation
+
+2. Baud Rate Validation
+- Auto baud rate detection
+- Baud rate tolerance test
+- Wrong baud rate negative test
+- Standard baud rates scan
+- High-speed baud rates scan
+- Baud switch recovery test
+
+Baud rates to consider:
+300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 28800, 38400, 57600, 76800, 115200, 128000, 230400, 256000, 460800, 500000, 576000, 921600, 1000000, 1500000, 2000000, 2500000, 3000000, 4000000
+
+3. EMMC Frame Configuration Tests
+- Data bits validation
+- Stop bits validation
+- Parity none/even/odd validation
+- Frame format validation
+- Framing error detection
+- Parity error detection
+- Noise error detection
+- Break condition detection
+
+4. Packet and Protocol Tests
+- Packet structure validation
+- Header validation
+- Footer validation
+- Payload length validation
+- CRC/checksum validation
+- Sequence number validation
+- Duplicate packet detection
+- Missing packet detection
+- Corrupted packet detection
+- Out-of-order packet detection
+
+5. Timing and Timeout Tests
+- Response timeout validation
+- Inter-byte timeout validation
+- No-data timeout validation
+- Latency measurement
+- Jitter measurement
+- Timeout recovery test
+- Reconnect recovery test
+
+6. Buffer and Stress Tests
+- RX buffer overflow test
+- TX buffer overflow test
+- RX queue overflow test
+- Burst traffic test
+- Continuous stream test
+- Maximum payload test
+- Minimum payload test
+- Rapid command test
+- Long-duration stability test
+
+7. Throughput and Performance Tests
+- Throughput measurement
+- Maximum stable throughput test
+- Packet-per-second test
+- Latency under load test
+- Performance degradation detection
+- CPU/firmware load impact test if telemetry is available
+
+8. Error Counter and Telemetry Tests
+- FE counter validation
+- ORE counter validation
+- NE counter validation
+- PE counter validation
+- DMA overflow validation
+- ISR lockup detection
+- IRQ counter monitoring
+- Buffer overflow counter validation
+- Telemetry format validation
+
+9. Recovery and Robustness Tests
+- Cable disconnect detection
+- COM port loss detection
+- Auto reconnect validation
+- Firmware reset recovery
+- EMMC peripheral reset recovery
+- Invalid command recovery
+- Corrupted frame recovery
+- Communication resume after timeout
+
+10. Negative Tests
+- Invalid command test
+- Invalid packet length test
+- Invalid CRC test
+- Unsupported baud rate test
+- Wrong parity test
+- Wrong stop bit test
+- Random garbage input test
+- Binary noise injection test
+- Partial packet test
+
+11. Boundary Tests
+- Empty payload
+- One-byte payload
+- Maximum payload
+- Payload exactly at buffer size
+- Payload greater than buffer size
+- Minimum timeout
+- Maximum timeout
+- Lowest supported baud rate
+- Highest supported baud rate
+
+12. AI Validation Tests
+- Root-cause generation test
+- Suggested-fix generation test
+- Severity classification test
+- Confidence score generation test
+- Rule-based fallback test
+- Ollama unavailable fallback test
+- Specification-based test generation validation
+- Automatic mode test generation validation
+
+## Output
+
+Return only a valid JSON object with this exact schema:
+
+{{
+  "test_cases": [
+    {{
+      "id": "TC-001",
+      "requirement_id": "REQ-001",
+      "name": "Test case name",
+      "description": "What this test verifies",
+      "category": "functional|negative|stress|boundary|performance|recovery|telemetry|ai_analysis",
+      "stimulus": "Exact bytes or command string to send using hex or ASCII",
+      "stimulus_type": "ascii|hex|none",
+      "expected_response": "Regex pattern, exact response, telemetry condition, or pass/fail rule",
+      "timeout_ms": 5000,
+      "setup": "Preconditions such as baud rate, parity, loopback mode, telemetry enabled, or firmware mode",
+      "teardown": "Cleanup steps after test execution",
+      "severity": "low|medium|high|critical",
+      "risk_score": 0.85,
+      "validation_method": "serial_response|telemetry_counter|timing_measurement|ai_analysis|manual_observation",
+      "pass_criteria": "Exact condition for PASS",
+      "fail_criteria": "Exact condition for FAIL",
+      "related_emmc_feature": "baud_rate|tx|rx|parity|stop_bits|flow_control|packet_sequence|timeout|throughput|error_counter|recovery|ai_analysis"
+    }}
+  ]
+}}    
+  
+Important rules:
+- CRITICAL: Generate AT LEAST 150 test cases total across all requirements.
+- Distribute them logically (e.g. if 25 requirements, roughly 6 per requirement).
+- Every requirement MUST have at least 2 test cases.
+- Do not output markdown. Return JSON only.
+- Generate concrete executable test cases, not generic descriptions.
+- If exact command strings are unknown, generate reasonable default test commands such as PING, ECHO, LOOPBACK_ON, STATUS, TELEMETRY, RESET_COUNTERS, START_STRESS, STOP_STRESS.
+- Include both ASCII and HEX test cases.
+- Include mock-mode-compatible test cases.
+- Include automatic-validation-mode test cases if no specification is provided.
+- Do not return markdown.
+- Do not explain.
+- Return JSON only.

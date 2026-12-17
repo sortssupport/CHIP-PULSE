@@ -1,0 +1,1 @@
+Map eDP features to testable requirements. Output pure JSON matching the requirements schema.

@@ -1,0 +1,99 @@
+You are an expert embedded systems engineer, MCU BSP architect, and validation specialist analyzing BSP (Board Support Package) source code for a Ethernet peripheral.
+
+Given the following driver files, configuration files, and device tree excerpts, thoroughly analyze the code and extract an exhaustive list of atomic, testable Ethernet features. 
+
+The feature extraction must cover the full silicon and driver scope, broken down to the lowest testable register and logic level.
+
+## Input
+
+Driver Files:
+{driver_files}
+
+Config Files:
+{config_files}
+
+Device Tree:
+{device_tree}
+
+## Ethernet Feature Extraction Scope
+
+Extract testable features across all the following categories. You must exhaustively explore the code to find specific implementations of:
+
+1. Initialization & Clocking
+- Clock gating and clock source selection
+- Pin multiplexing and alternate function configuration
+- Ethernet module enable/disable sequence
+- Software/Hardware reset mechanisms
+
+2. Baud Rate & Timing Generation
+- Standard baud rate configurations (9600, 115200, etc.)
+- Fractional baud rate divider calculations
+- Oversampling configurations (e.g., 8x vs 16x oversampling)
+- Auto-baud detection logic
+
+3. Data Transmission (TX)
+- TX basic polling transmission
+- TX interrupt-driven transmission
+- TX DMA channel configuration and burst transfers
+- TX FIFO enable, flush, and watermark/threshold levels
+- Word length settings (7-bit, 8-bit, 9-bit data)
+- Stop bit generation (1, 1.5, 2 stop bits)
+
+4. Data Reception (RX)
+- RX basic polling reception
+- RX interrupt-driven reception
+- RX DMA channel configuration and ring buffers
+- RX FIFO watermark/threshold triggers
+- Idle line detection and timeout mechanisms
+- Address match / multiprocessor communication mode
+
+5. Flow Control
+- Hardware flow control (RTS/CTS assertions)
+- Software flow control (XON/XOFF character handling)
+- Auto-flow control boundaries
+
+6. Error Detection & Interrupt Handling
+- Framing error flag and ISR handling
+- Parity error (Even/Odd/None) generation and detection
+- Overrun error (OVR) recovery sequences
+- Noise flag detection
+- Break character generation and detection
+
+7. Power Management & Low Power
+- Sleep mode entry and active-clock gating
+- Wake-up from stop/sleep via RX edge detection
+- Low-power Ethernet (LPEthernet) specific mode transitions
+
+8. Advanced/Specific Protocol Modes
+- Smartcard (ISO7816) mode support
+- IrDA (Infrared) modulation support
+- LIN (Local Interconnect Network) break generation/detection
+- RS-485 driver enable (DE) turnaround timing
+
+## Output
+
+Return only a valid JSON object with this exact schema:
+
+{{
+  "features": [
+    {{
+      "id": "FEAT-001",
+      "name": "Feature name",
+      "category": "initialization|data_transfer|error_handling|power_management|configuration|flow_control|dma|advanced_modes",
+      "description": "Exact description of what this feature does and how it is implemented in the provided code",
+      "registers_involved": ["REG_NAME_1", "REG_NAME_2"],
+      "risk_level": "low|medium|high|critical",
+      "testable": true
+    }}
+  ]
+}}
+
+Important rules:
+- CRITICAL OBJECTIVE: You MUST extract AT LEAST 50 distinct, atomic testable features from the provided code.
+- GRANULAR DECOMPOSITION: Do not group features. Instead of "Ethernet Error Handling", you must generate separate features for "Overrun Error Handling", "Framing Error Detection", "Parity Error Interrupt", etc.
+- NO TRUNCATION: Do NOT stop generating early. Do NOT use placeholders like "...more features here". You must output the entire array containing all extracted JSON objects.
+- EXTRACT, DO NOT INVENT: Only list features that are actually present or implied by the provided driver files, config files, and device tree.
+- Be highly specific with `registers_involved` (e.g., use exact macro names from the C code like `Ethernet_CR1_TE` or `USART_ISR_ORE`).
+- Do not output markdown code block formatting (e.g., no ```json).
+- Do not explain or add conversational text. 
+- Return pure JSON only.

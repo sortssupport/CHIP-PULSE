@@ -1,0 +1,1 @@
+Generate executable eDP validation test cases covering AUX transaction deferrals, DPCD revision parsing, HBR/HBR2/HBR3 link rate training, PSR2 frame updates, and voltage swing equalization limits. Output pure JSON matching the standard test_cases schema.

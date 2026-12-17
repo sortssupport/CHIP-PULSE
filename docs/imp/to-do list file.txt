@@ -1,0 +1,355 @@
+================================================================================
+  BSP VALIDATION AGENT — COMPLETE TO-DO LIST & IMPLEMENTATION PHASES
+  Project: f:\office\main_project
+  Created: 2026-08-26
+================================================================================
+
+
+CURRENT STATUS SUMMARY
+----------------------
+Your project ALREADY WORKS for:
+  [DONE] Bare-metal MCU boards  (STM32, ATmega, RP2040, nRF52, ESP32)
+  [DONE] IoT boards              (ESP32, nRF52, STM32 with wireless)
+  [DONE] Development boards      (STM32 Nucleo, Arduino, Pico, Discovery)
+  [DONE] 12 Peripheral AI Agents (UART, SPI, I2C, CAN, GPIO, USB, etc.)
+  [DONE] Dashboard UI            (React + Vite at localhost:5173)
+  [DONE] Multi-agent system      (FastAPI ports 8000-8012)
+
+Your project DOES NOT YET work for:
+  [ ] RTOS-based MCU boards      (FreeRTOS/Zephyr firmware)
+  [ ] Embedded Linux SBC         (Raspberry Pi, BeagleBone)
+  [ ] Linux SBC                  (Orange Pi, Banana Pi, Jetson)
+  [ ] SoC boards (mixed OS)      (Zynq, i.MX, TI Sitara)
+  [ ] MPU boards                 (i.MX8, STM32MP1)
+  [ ] Android boards             (Qualcomm, MediaTek boards)
+  [ ] FPGA boards                (Xilinx, Intel, Lattice)
+  [ ] DSP boards                 (TI C6000/C7000)
+  [ ] Automotive MCU boards      (AURIX, S32K, RH850)
+
+
+================================================================================
+PHASE 1 — ALREADY COMPLETE (Current System)
+================================================================================
+
+  Status : DONE - Running Now
+  Boards : Bare-metal MCU, IoT boards, Dev boards
+
+  What works:
+  -----------
+  [x] Board detection via SWD (STM32 DBGMCU_IDCODE)
+  [x] Board detection via USB VID:PID
+  [x] Board detection via ROM bootloader (ESP32 magic register)
+  [x] Board detection via UART boot banner scoring
+  [x] Flash via PyOCD (STM32, nRF52, SAM)
+  [x] Flash via esptool (ESP32 family)
+  [x] Flash via avrdude (Arduino/AVR)
+  [x] Flash via J-Link
+  [x] Flash via picotool (RP2040)
+  [x] C test code generation (bare-metal stubs)
+  [x] BSP analysis via LLM (register-level C drivers)
+  [x] UART, SPI, I2C, CAN, GPIO, USB, PCIe, eMMC, HDMI, eDP, TFT agents
+  [x] Real-time telemetry via UART VCP
+  [x] RTT telemetry via SEGGER
+  [x] Dashboard with live charts
+
+  Files already exist:
+  --------------------
+  flasher-ai-agent/backend/board_detector.py
+  flasher-ai-agent/backend/universal_flasher.py
+  flasher-ai-agent/backend/test_compiler.py
+  uart-ai-agent/backend/prompts/analyze_bsp.txt
+  uart-ai-agent/backend/mcu_profiles.json
+  start_all_agents.py
+  mcu-validation-dashboard/  (full React app)
+
+
+================================================================================
+PHASE 2 — RTOS + LINUX SUPPORT  [Steps 1-6]
+================================================================================
+
+  Status : NOT STARTED
+  Boards : RTOS MCU, Embedded Linux, Linux SBC, SoC, MPU
+  Effort : Medium (1-3 weeks)
+
+  -----------------------------------------------------------------------
+  STEP 3 — OS/Runtime Detection   [DONE - 2026-08-26]
+  -----------------------------------------------------------------------
+  File   : flasher-ai-agent/backend/board_detector.py
+  Ref    : imp/STEP3_os_detection.md
+  What   : Added detect_runtime_environment() method
+           Reads boot banner -> returns bare-metal/freertos/zephyr/linux etc.
+  Why    : All other steps depend on knowing the runtime
+  Test   : 9/9 banner strings verified correct output
+  Time   : COMPLETE
+
+  TODO:
+  [x] Open board_detector.py
+  [x] Add detect_runtime_environment() method (code in STEP3 file)
+  [x] Call it at end of scan_connected_board()
+  [x] Test with mock banner strings  <- ALL 9 TESTS PASSED 2026-08-26
+
+  -----------------------------------------------------------------------
+  STEP 5 — MCU Profiles Expansion  [DONE - 2026-08-27]
+  -----------------------------------------------------------------------
+  File   : uart-ai-agent/backend/mcu_profiles.json
+  Ref    : imp/STEP5_mcu_profiles_expansion.md
+  What   : Added 10 new MCU profiles (RPi4/5, iMXRT, CH32V, nRF5340 etc.)
+  Why    : Serial discovery needs profiles to identify new boards
+  Time   : COMPLETE
+
+  TODO:
+  [x] Open mcu_profiles.json
+  [x] Add new profiles from STEP5 reference doc
+  [x] Verify JSON is valid <- 16 profiles total, JSON VALID 2026-08-27
+
+  -----------------------------------------------------------------------
+  STEP 1 — RTOS Test Code Templates
+  -----------------------------------------------------------------------
+  File   : flasher-ai-agent/backend/test_compiler.py
+  Ref    : imp/STEP1_rtos_test_templates.md
+  What   : Add FreeRTOS, Zephyr, Linux C/Python test templates
+           Update generate_and_compile() to select template by runtime
+           Update compiler routing for west/idf.py/gcc
+  Time   : 4-6 hours
+
+  TODO:
+  [ ] Add FreeRTOS templates to C_IP_TEST_TEMPLATES dict
+  [ ] Add Zephyr templates to C_IP_TEST_TEMPLATES dict
+  [ ] Add Linux templates to C_IP_TEST_TEMPLATES dict
+  [ ] Update template selection logic (runtime-aware key lookup)
+  [ ] Update compiler command routing (west/idf.py/gcc/arm-gcc)
+  [ ] Add generate_linux_test_script() for Python test scripts
+
+  -----------------------------------------------------------------------
+  STEP 4 — Linux/Zephyr BSP Prompts
+  -----------------------------------------------------------------------
+  Files  : */backend/prompts/analyze_bsp_linux.txt
+           */backend/prompts/analyze_bsp_zephyr.txt
+           */backend/prompts/analyze_bsp_freertos.txt
+  Ref    : imp/STEP4_linux_bsp_prompts.md
+  What   : New LLM prompt files for Linux/Zephyr/FreeRTOS driver analysis
+           Add PROMPT_MAP to llm_service.py for runtime-aware selection
+  Time   : 2-3 hours
+
+  TODO:
+  [ ] Create analyze_bsp_linux.txt in uart, i2c, spi, gpio agent prompts/
+  [ ] Create analyze_bsp_zephyr.txt in uart, i2c, spi, gpio agent prompts/
+  [ ] Create analyze_bsp_freertos.txt in uart, i2c, spi, gpio agent prompts/
+  [ ] Add PROMPT_MAP dict to each agent llm_service.py
+  [ ] Update prompt loading to use PROMPT_MAP[runtime]
+
+  -----------------------------------------------------------------------
+  STEP 2 — Linux SSH Deploy (Raspberry Pi)
+  -----------------------------------------------------------------------
+  File   : flasher-ai-agent/backend/universal_flasher.py
+  Ref    : imp/STEP2_linux_ssh_deploy.md
+  What   : Add SSH/SFTP deploy for Linux boards
+           Add generate_linux_test_script() Python script generator
+  Deps   : pip install paramiko
+  Time   : 3-4 hours
+
+  TODO:
+  [ ] pip install paramiko
+  [ ] Add flash_linux_ssh() method to UniversalFlasher class
+  [ ] Add generate_linux_test_script() for UART/I2C/GPIO/SPI
+  [ ] Wire into main flash() routing (check runtimeEnvironment == linux)
+  [ ] Test with actual Raspberry Pi on local network
+
+  -----------------------------------------------------------------------
+  STEP 6 — Dashboard OS Selector UI
+  -----------------------------------------------------------------------
+  Files  : mcu-validation-dashboard/src/components/RuntimeSelector.jsx
+           mcu-validation-dashboard/src/components/SSHConfigPanel.jsx
+  Ref    : imp/STEP6_dashboard_os_selector.md
+  What   : Add runtime selector buttons in board config panel
+           Show SSH config form when Linux is selected
+           Show runtime badge on AgentCard
+  Time   : 3-4 hours
+
+  TODO:
+  [ ] Create RuntimeSelector.jsx component
+  [ ] Create SSHConfigPanel.jsx component
+  [ ] Import and wire into existing board config panel
+  [ ] Add runtime badge to AgentCard.jsx
+  [ ] Pass runtime + sshConfig in API fetch calls
+
+
+================================================================================
+PHASE 3 — ANDROID BOARD SUPPORT  [Step 7]
+================================================================================
+
+  Status : NOT STARTED
+  Boards : Android dev boards (Qualcomm RB5, DragonBoard, MediaTek boards)
+  Effort : Medium (1 week)
+  Ref    : imp/STEP7_android_adb_pipeline.md
+
+  -----------------------------------------------------------------------
+  STEP 7 — Android ADB Pipeline
+  -----------------------------------------------------------------------
+  Files  : flasher-ai-agent/backend/board_detector.py  (add ADB detection)
+           flasher-ai-agent/backend/universal_flasher.py (add ADB deploy)
+           */prompts/analyze_bsp_android.txt
+  Deps   : Android Platform Tools (adb.exe) in PATH
+
+  TODO:
+  [ ] Install Android Platform Tools, add adb to PATH
+  [ ] Add detect_android_device() to board_detector.py
+  [ ] Add flash_android_adb() to universal_flasher.py
+  [ ] Create Android shell test script template
+  [ ] Create analyze_bsp_android.txt prompt
+  [ ] Add "android" to PROMPT_MAP in llm_service.py
+  [ ] Add Android option to RuntimeSelector.jsx in dashboard
+  [ ] Test with a physical Android board or emulator
+
+
+================================================================================
+PHASE 4 — FPGA BOARD SUPPORT  [Step 8]
+================================================================================
+
+  Status : NOT STARTED
+  Boards : Xilinx/AMD, Intel/Altera, Lattice FPGA boards
+  Effort : High (2-3 weeks)
+  Ref    : imp/STEP8_fpga_board_pipeline.md
+
+  -----------------------------------------------------------------------
+  STEP 8 — FPGA Pipeline
+  -----------------------------------------------------------------------
+  Sub-modes:
+    A) Zynq / ZynqMP (ARM + FPGA) -> Linux SSH on ARM side (reuse STEP 2)
+    B) Pure FPGA (soft CPU) -> Vivado/Quartus bitstream programming
+
+  Files  : flasher-ai-agent/backend/board_detector.py
+           flasher-ai-agent/backend/universal_flasher.py
+           gpio-ai-agent/backend/prompts/analyze_bsp_fpga.txt
+  Deps   : Vivado (Xilinx) OR Quartus (Intel) installed
+
+  TODO:
+  [ ] Add detect_fpga_device() using JTAG probe VID:PID map
+  [ ] Add flash_fpga_vivado() using TCL script + Vivado batch mode
+  [ ] Add flash_fpga_quartus() using quartus_pgm CLI
+  [ ] For Zynq: reuse flash_linux_ssh() from STEP 2 for ARM PS side
+  [ ] Add AXI register R/W test via /dev/mem for Zynq PL
+  [ ] Create analyze_bsp_fpga.txt prompt (AXI register map analysis)
+  [ ] Add "fpga" runtime to RuntimeSelector UI
+  [ ] Test with Arty A7 or ZedBoard
+
+
+================================================================================
+PHASE 5 — DSP BOARD SUPPORT  [Step 9]
+================================================================================
+
+  Status : NOT STARTED
+  Boards : TI DSP boards (C6657, C6678, TDA4VM)
+  Effort : Medium (1-2 weeks)
+  Ref    : imp/STEP9_dsp_board_pipeline.md
+
+  -----------------------------------------------------------------------
+  STEP 9 — TI DSP Pipeline
+  -----------------------------------------------------------------------
+  Files  : flasher-ai-agent/backend/board_detector.py
+           flasher-ai-agent/backend/universal_flasher.py
+           uart-ai-agent/backend/prompts/analyze_bsp_dsp.txt
+  Deps   : TI Code Composer Studio OR TI UniFlash + DSLite
+
+  TODO:
+  [ ] Add TI XDS probe VID:PID to detection map
+  [ ] Add detect_ti_dsp() method
+  [ ] Add flash_ti_dsp() using DSLite CLI
+  [ ] Create SYS/BIOS C test template
+  [ ] Create analyze_bsp_dsp.txt (SYS/BIOS MCAL analysis)
+  [ ] Add "dsp-bios" to PROMPT_MAP
+  [ ] Test with TI LaunchPad or EVM board
+
+
+================================================================================
+PHASE 6 — AUTOMOTIVE MCU SUPPORT  [Step 10]
+================================================================================
+
+  Status : NOT STARTED
+  Boards : Infineon AURIX, NXP S32K, Renesas RH850, STM32 Automotive
+  Effort : Very High (3-4 weeks, needs AUTOSAR toolchain)
+  Ref    : imp/STEP10_automotive_mcu_pipeline.md
+
+  -----------------------------------------------------------------------
+  STEP 10 — AUTOSAR / Automotive Pipeline
+  -----------------------------------------------------------------------
+  Files  : flasher-ai-agent/backend/board_detector.py
+           flasher-ai-agent/backend/universal_flasher.py
+           */prompts/analyze_bsp_autosar.txt
+  Deps   : Lauterbach TRACE32 OR Infineon DAS/MemTool + J-Link
+
+  TODO:
+  [ ] Add AURIX DAS + J-Link probe VID:PID to detection map
+  [ ] Add detect_automotive_mcu() with AUTOSAR banner detection
+  [ ] Add flash_aurix_das() for Infineon AURIX via MemTool
+  [ ] Add flash_s32k_jlink() for NXP S32K via J-Link
+  [ ] Create AUTOSAR MCAL C test template
+  [ ] Create analyze_bsp_autosar.txt (ARXML + MCAL analysis)
+  [ ] Add ASIL-D safety tagging to feature extraction
+  [ ] Add CAN bus testing via python-can (pip install python-can)
+  [ ] Test with AURIX TC397 TFT kit or S32K344 EVB
+
+
+================================================================================
+DEPENDENCY INSTALL CHECKLIST
+================================================================================
+
+  Phase 2 (Linux/RTOS):
+  [ ] pip install paramiko           <- SSH deploy for RPi
+  [ ] pip install west               <- Zephyr build system
+  [ ] Already have: pyocd esptool pyserial intelhex
+
+  Phase 3 (Android):
+  [ ] Download Android Platform Tools (adb.exe)
+  [ ] Add to Windows PATH
+
+  Phase 4 (FPGA):
+  [ ] Install Vivado Design Suite    <- Xilinx FPGA (large ~50GB)
+  [ ] OR install Quartus Prime       <- Intel FPGA
+  [ ] pip install pydevmem           <- Zynq /dev/mem access
+
+  Phase 5 (DSP):
+  [ ] Install TI Code Composer Studio OR TI UniFlash
+  [ ] pip install pyserial           <- already have
+
+  Phase 6 (Automotive):
+  [ ] Install Lauterbach TRACE32     <- commercial, expensive
+  [ ] OR Infineon DAS + MemTool      <- free from Infineon
+  [ ] pip install python-can cantools
+
+
+================================================================================
+FILES IN THIS IMP FOLDER
+================================================================================
+
+  IMPLEMENTATION_ROADMAP.md      <- Master plan overview
+  STEP1_rtos_test_templates.md   <- FreeRTOS/Zephyr/Linux test code
+  STEP2_linux_ssh_deploy.md      <- SSH/SFTP deploy for Linux boards
+  STEP3_os_detection.md          <- Runtime detection code (START HERE)
+  STEP4_linux_bsp_prompts.md     <- LLM prompts for Linux/Zephyr/FreeRTOS
+  STEP5_mcu_profiles_expansion.md<- 10 new MCU profiles to add
+  STEP6_dashboard_os_selector.md <- React UI components for OS selection
+  STEP7_android_adb_pipeline.md  <- Android ADB detection + deploy
+  STEP8_fpga_board_pipeline.md   <- FPGA Vivado/Quartus bitstream flash
+  STEP9_dsp_board_pipeline.md    <- TI DSP SYS/BIOS pipeline
+  STEP10_automotive_mcu_pipeline.md <- AUTOSAR MCAL automotive support
+  to-do list file.txt            <- THIS FILE (master checklist)
+  universal_board_detection_bsp_knowledge.md <- Original reference doc
+
+
+================================================================================
+RECOMMENDED STARTING ORDER
+================================================================================
+
+  Week 1:  STEP 3  (OS Detection - 2 hrs)
+           STEP 5  (MCU Profiles - 1 hr)
+  Week 2:  STEP 1  (RTOS Templates - 6 hrs)
+           STEP 4  (BSP Prompts - 3 hrs)
+  Week 3:  STEP 2  (SSH Deploy - 4 hrs)
+           STEP 6  (Dashboard UI - 4 hrs)
+  Week 4:  STEP 7  (Android ADB - 5 hrs)
+  Week 5+: STEP 8  (FPGA - 15+ hrs)
+  Week 7+: STEP 9  (DSP - 10 hrs)
+  Week 9+: STEP 10 (Automotive - 20+ hrs)
+
+================================================================================

@@ -1,0 +1,12 @@
+agent:
+  name: "eDP AI Agent"
+  port: 8010
+  protocol: "eDP"
+
+groq:
+  model: "llama-3.3-70b-versatile"
+  # api_key: "OLD_KEY"
+  api_key: ""
+
+execution:
+  default_mode: "simulation"

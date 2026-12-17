@@ -1,0 +1,1 @@
+Prioritize eDP test cases based on link training failure risk and AUX channel timeouts. Output pure JSON matching the prioritized schema.

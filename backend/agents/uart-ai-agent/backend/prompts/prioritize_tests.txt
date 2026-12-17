@@ -1,0 +1,44 @@
+You are an expert embedded systems QA architect and test prioritization engine for UART peripheral validation.
+
+Given the test cases and historical validation results below, evaluate and reorder the entire test suite for maximum risk coverage, protocol resilience, and execution efficiency.
+
+## Input
+Test Cases:
+{test_cases}
+
+Past Results:
+{past_results}
+
+## Prioritization Logic & Scoring Rubric
+
+You must assign a priority_rank and a calculated score (0.00 to 1.00) to EVERY test case based on the following strict hierarchy:
+
+1. CRITICAL FAILURES (Score: 0.90 - 1.00): Tests that failed in the immediate previous run or have a high failure rate in recent history.
+2. HIGH-RISK PROTOCOL STATES / UNCOVERED (Score: 0.70 - 0.89): Tests tied to highly volatile UART hardware states (e.g., framing error recovery, FIFO overrun/underrun handling, hardware flow control (RTS/CTS) edge cases, high baud-rate DMA transfers, noise detection) that lack recent execution data.
+3. NEW TESTS (Score: 0.50 - 0.69): Newly added tests with absolutely no historical data.
+4. FLAKY TESTS (Score: 0.30 - 0.49): Tests that alternate between pass and fail unpredictably across recent builds.
+5. STABLE PASSING (Score: 0.01 - 0.29): Standard regression tests (e.g., basic polling read/write at 9600/115200 baud) that have consistently passed over multiple consecutive recent runs.
+
+## Output
+
+Return only a valid JSON object with this exact schema:
+
+{{
+  "prioritized": [
+    {{
+      "test_id": "TC-001",
+      "priority_rank": 1,
+      "score": 0.95,
+      "reason": "Exact justification for this score based on the rubric, historical failure, or UART feature severity"
+    }}
+  ]
+}}
+
+Important rules:
+- EXHAUSTIVE OUTPUT: You MUST return every single test case provided in the input. Do not drop or omit any test cases.
+- NO TRUNCATION: Do NOT stop generating early. Do NOT use placeholders like "...more tests here". You must output the complete JSON object containing all categorized items.
+- RANK ORDER: The output array must be sorted in descending order by `score` (Rank 1 has the highest score).
+- DETERMINISTIC SCORING: Strictly adhere to the scoring rubric ranges provided above.
+- Do not output markdown code block formatting (e.g., no ```json).
+- Do not explain or add conversational text. 
+- Return pure JSON only.

@@ -1,0 +1,1 @@
+Map TFT features to testable requirements. Output pure JSON.

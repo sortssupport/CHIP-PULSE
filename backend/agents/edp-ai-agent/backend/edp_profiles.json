@@ -1,0 +1,11 @@
+{
+  "profiles": [
+    {
+      "name": "eDP 1.4b Panel Controller",
+      "version": "1.4b",
+      "max_link_rate": "HBR2 (5.4 Gbps)",
+      "max_lanes": 4,
+      "features": ["AUX_CH", "DPCD", "PSR2", "BACKLIGHT_PWM", "FAST_LINK_TRAINING"]
+    }
+  ]
+}

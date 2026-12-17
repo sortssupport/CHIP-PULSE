@@ -1,0 +1,1 @@
+Analyze raw HDMI execution logs and evaluate pass/fail criteria. Output JSON matching the output analysis schema.

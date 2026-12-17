@@ -1,0 +1,86 @@
+# Ethernet AI Agent Configuration
+# All chip-specific, timeout, and LLM settings live here.
+
+ollama:
+  host: "http://localhost:11434"
+  model: "qwen3.5:4b"
+  timeout_seconds: 120
+  stream: true
+
+serial:
+  baud_rates:
+    - 110
+    - 300
+    - 600
+    - 1200
+    - 2400
+    - 4800
+    - 9600
+    - 14400
+    - 19200
+    - 28800
+    - 31250
+    - 38400
+    - 56000
+    - 57600
+    - 76800
+    - 115200
+    - 128000
+    - 153600
+    - 230400
+    - 250000
+    - 256000
+    - 460800
+    - 500000
+    - 576000
+    - 921600
+    - 1000000
+    - 1500000
+    - 2000000
+    - 3000000
+    - 4000000
+  probe_timeout_ms: 500
+  read_timeout_ms: 1000
+  default_baud: 115200
+
+execution:
+  default_mode: "simulation"   # "real" or "simulation"
+  test_timeout_seconds: 30
+  max_parallel_tests: 1
+
+knowledge_base:
+  db_path: "knowledge_base/ethernet_agent.db"
+
+learning:
+  auto_promote_confidence: 0.85
+  run_after_every_n_runs: 3
+
+logging:
+  level: "INFO"
+  format: "jsonl"
+  file: "logs/pipeline.jsonl"
+
+scenarios_dir: "scenarios"
+prompts_dir: "prompts"
+profiles_path: "mcu_profiles.json"
+
+spi:
+  clock_speeds:
+    - 100000
+    - 250000
+    - 500000
+    - 1000000
+    - 2000000
+    - 4000000
+    - 8000000
+    - 10000000
+    - 16000000
+    - 20000000
+    - 25000000
+    - 32000000
+    - 40000000
+    - 50000000
+  default_speed: 1000000
+  probe_timeout_ms: 200
+  read_timeout_ms: 1000
+

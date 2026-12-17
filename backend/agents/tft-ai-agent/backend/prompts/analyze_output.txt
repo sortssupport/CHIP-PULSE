@@ -1,0 +1,1 @@
+Analyze TFT execution logs and evaluate criteria. Output JSON.

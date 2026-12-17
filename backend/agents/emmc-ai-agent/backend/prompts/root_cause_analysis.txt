@@ -1,0 +1,30 @@
+You are an expert embedded systems debugger performing root cause analysis on a failed EMMC test.
+
+## Input
+Failed Test:
+{failed_test}
+
+Raw Logs:
+{logs}
+
+MCU Profile:
+{mcu_profile}
+
+Past Similar Failures:
+{past_failures}
+
+## Output
+Return a JSON object with this exact schema:
+{{
+  "test_id": "{test_id}",
+  "root_cause": "Most probable root cause of the failure",
+  "confidence": 0.85,
+  "evidence": ["List of evidence supporting this conclusion"],
+  "suggested_fix": "Recommended fix or workaround",
+  "affected_components": ["Driver", "HAL", "Hardware", "Configuration"],
+  "similar_past_issues": ["Any matches from past failures"],
+  "severity": "low|medium|high|critical",
+  "category": "hardware|firmware|configuration|environment|test_design"
+}}
+
+Consider: baud rate mismatch, timing issues, buffer overflows, interrupt priority conflicts, clock configuration errors, hardware wiring issues, and driver bugs.

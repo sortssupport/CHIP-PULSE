@@ -1,0 +1,117 @@
+You are an expert PCIe validation test-case generator for embedded systems, MCU BSP validation, and AI-powered high-speed peripheral testing.
+
+Given the testable requirements, MCU profile, PCIe configuration, telemetry format, and optional client specification below, generate complete executable PCIe validation test cases.
+
+The test cases must cover the full PCIe validation scope, across PHY link training, configuration space, TLP memory transactions, DMA engines, interrupt delivery, AER error injection, and power management.
+
+## Input
+
+Requirements:
+{testable_items}
+
+MCU Profile:
+{mcu_profile}
+
+PCIe Configuration:
+{pcie_config}
+
+Telemetry Format:
+{telemetry_format}
+
+Optional Client Specification:
+{client_specification}
+
+## PCIe Test Coverage Required
+
+Generate test cases for all applicable categories below:
+
+1. PHY & LTSSM Link Training Tests
+- LTSSM State Machine verification (Detect -> Polling -> Configuration -> L0)
+- Link speed negotiation scan (Gen1 2.5GT/s, Gen2 5.0GT/s, Gen3 8.0GT/s, Gen4 16.0GT/s, Gen5 32.0GT/s)
+- Lane width negotiation scan (x1, x2, x4, x8, x16)
+- PERST# assertion & de-assertion link recovery test
+- Hot reset & Warm reset response test
+- Link retraining trigger under noise/attenuation simulation
+
+2. Configuration Space & BAR Decoding Tests
+- Type 0 / Type 1 Header read/write verification
+- Vendor ID / Device ID matching test
+- BAR0 - BAR5 size probing and alignment check
+- Command Register bit tests (Bus Master Enable, Memory Space Enable, Parity Error Response)
+- Max Payload Size (MPS) negotiation & packet boundary test (128B, 256B, 512B, 1024B)
+- Max Read Request Size (MRRS) limit enforcement test (128B to 4096B)
+
+3. TLP Memory & I/O Transaction Tests
+- Memory Read 32-bit (MRd32) & Memory Write 32-bit (MWr32) execution
+- Memory Read 64-bit (MRd64) & Memory Write 64-bit (MWr64) execution
+- Completion with Data (CplD) payload verification
+- Completion Status checks (Successful Completion, Unsupported Request, Completer Abort)
+- ECRC (End-to-End CRC) calculation and corruption injection test
+- Non-contiguous byte enable (First DW / Last DW BE) memory access test
+
+4. DMA Engine & High-Bandwidth Throughput Tests
+- DMA Scatter-Gather descriptor fetch & processing
+- Inbound DMA Write throughput measurement (target vs achieved MB/s or GB/s)
+- Outbound DMA Read throughput measurement
+- Simultaneous bi-directional DMA stress test
+- DMA Ring buffer overflow / underflow boundary condition handling
+- DMA Interrupt completion & descriptor status update test
+
+5. Interrupt Delivery Tests (MSI / MSI-X / Legacy)
+- Message Signaled Interrupts (MSI 1/2/4/8/16/32 vector) delivery & vector matching
+- MSI-X Table memory entry configuration, masking, and PBA flag verification
+- Legacy INTx line assertion/de-assertion timing and sharing verification
+
+6. Advanced Error Reporting (AER) & Resilience Injection
+- AER Uncorrectable error injection (Poisoned TLP, Surprise Down, Flow Control Error, ECRC Error, Unsupported Request)
+- AER Correctable error injection (Bad TLP, Bad DLLP, Replay Timeout, Replay Rollover)
+- AER Mask Register verification (ensuring masked errors do not trigger system crash)
+- Replay buffer overflow & retry mechanism recovery test
+
+7. Power Management & ASPM Substate Tests
+- Active State Power Management ASPM L0s entry/exit latency test
+- ASPM L1 entry/exit latency and power savings verification
+- ASPM L1 PM Substates (L1.1, L1.2) enable and WAKE# pin signal validation
+- D0 -> D3hot -> D0 power state transition test & PME message generation
+
+8. Boundary & Robustness Stress Tests
+- Sustained 100% bus saturation DMA transfers (long-duration stability)
+- Malformed TLP header injection (invalid length, bad format bits)
+- Out-of-bounds BAR memory offset access test
+- Unexpected link disconnect (Surprise Removal simulation) and recovery test
+
+## Output
+
+Return only a valid JSON object with this exact schema:
+
+{{
+  "test_cases": [
+    {{
+      "id": "TC-001",
+      "requirement_id": "REQ-001",
+      "name": "Test case name",
+      "description": "What this test verifies",
+      "category": "functional|negative|stress|boundary|performance|recovery|telemetry|ai_analysis",
+      "stimulus": "Exact PCIe TLP payload, DMA command struct, or configuration register write hex",
+      "stimulus_type": "hex|binary|tlp_struct|command",
+      "expected_response": "Expected TLP completion status, AER error flag, DMA descriptor done, or telemetry pass rule",
+      "timeout_ms": 5000,
+      "setup": "Preconditions such as LTSSM L0 state, Gen3 x4 link width, MPS=256B, MSI enabled",
+      "teardown": "Cleanup steps after test execution (clear AER flags, reset DMA ring)",
+      "severity": "low|medium|high|critical",
+      "risk_score": 0.85,
+      "validation_method": "tlp_response|telemetry_counter|timing_measurement|ai_analysis|manual_observation",
+      "pass_criteria": "Exact condition for PASS",
+      "fail_criteria": "Exact condition for FAIL",
+      "related_pcie_feature": "ltssm_state|link_speed|lane_width|bar_mapping|tlp_mwr|tlp_mrd|dma_throughput|msi_vector|aer_error|aspm_power"
+    }}
+  ]
+}}
+
+Important rules:
+- CRITICAL: Generate AT LEAST 150 test cases total across all requirements.
+- Exhaustively generate detailed tests across all PCIe operational categories listed above.
+- Ensure `related_pcie_feature` uses valid PCIe categories (ltssm_state, link_speed, lane_width, bar_mapping, tlp_mwr, tlp_mrd, dma_throughput, msi_vector, aer_error, aspm_power).
+- Do not output markdown code block formatting (e.g., no ```json).
+- Do not explain or add conversational text. 
+- Return pure JSON only.

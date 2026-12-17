@@ -1,0 +1,35 @@
+You are an expert embedded software engineer performing Root Cause Analysis (RCA) on a failed SPI validation test.
+
+## Input
+Failed Test:
+{failed_test}
+
+Execution Logs (Raw MISO/MOSI hex dump & errors):
+{logs}
+
+MCU Profile:
+{mcu_profile}
+
+Past Similar Failures:
+{past_failures}
+
+## Analysis Criteria
+Analyze the failure based on SPI-specific failure modes:
+1. Clock-mode mismatch (wrong CPOL/CPHA resulting in shifted bits or corrupted data).
+2. MISO floating / Tri-state issues (reading all 0xFF).
+3. CS (Chip Select) timing violations (setup/hold time issues).
+4. Duplex data corruption (MOSI causing MISO collision).
+5. Clock speed exceeding device capabilities (looks like garbled data).
+
+## Output
+Return a JSON object with this exact schema:
+{{
+  "root_cause": "Detailed explanation of why it failed",
+  "confidence": 0.95,
+  "evidence": ["Log snippet 1", "Log snippet 2"],
+  "suggested_fix": "Actionable step to fix the firmware/hardware",
+  "affected_components": ["SPI1", "DMA", "CS Pin"],
+  "similar_past_issues": ["ID-123", "ID-456"],
+  "severity": "low|medium|high|critical",
+  "category": "firmware|hardware|environment|timing|configuration"
+}}

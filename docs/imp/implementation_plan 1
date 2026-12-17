@@ -1,0 +1,85 @@
+# Complete Automated MCU Test Generation, Compilation, Dumping & AI Analysis System
+
+This implementation plan details the architecture for building the complete 5-step automated SoC driver validation pipeline.
+
+```mermaid
+graph TD
+    A["1. Connect Any Target MCU / SoC"] -->|Auto-Detect Hardware| B["2. Hardware Auto-Discovery Engine"]
+    B -->|Select Target IPs in UI| C["3. AI Test Code Generator & Cross-Compiler"]
+    C -->|Generates & Compiles .HEX File| D["4. Universal Code Flasher"]
+    D -->|Dumps .HEX into SoC Memory| E["5. On-Chip Test Execution"]
+    E -->|Streams Serial Telemetry Back| F["6. AI Anomaly Detector & Root-Cause Analyzer"]
+    F -->|Displays Failures & C Code Fixes| G["React Dashboard UI"]
+```
+
+---
+
+## 1. End-to-End Pipeline Architecture
+
+### Step 1 & 2: Hardware Auto-Discovery & IP Selection
+* Connected MCU is auto-detected via Windows PnP and USB/Serial descriptors.
+* User selects target IP peripherals to validate (UART, SPI, I2C, CAN, GPIO, etc.).
+
+### Step 3: Dynamic Test Code Generation & Compilation Engine (`flasher-ai-agent` / `llm_service.py`)
+* **AI Test Case Generation**: The AI Agent generates register-level C test code tailored to the target MCU toolchain and selected IP.
+* **Automated Toolchain Compiler**:
+  * **ARM Cortex-M**: Compiles C test stubs using `arm-none-eabi-gcc` into `.hex` / `.elf`.
+  * **ESP32 Series**: Compiles test code using ESP-IDF / `esptool`.
+  * **Generic / Fallback**: Uses pre-built architecture-specific test binary templates with dynamic configuration parameters injected at flash time.
+
+### Step 4: Universal Code Dumping
+* The **Universal Flasher Engine** ([universal_flasher.py](file:///f:/office/main_project/flasher-ai-agent/backend/universal_flasher.py)) dumps the compiled `.hex` test payload into the MCU's Flash/SRAM via ST-Link (SWD), ESPTool, or UART ISP.
+
+### Step 5: Real-Time Telemetry & AI Root-Cause Analysis
+* Target MCU executes the test firmware and streams telemetry back via UART.
+* AI Agent reads telemetry, computes pass/fail metrics, isolates driver bugs (e.g., I2C NACK, SPI FIFO overflow, UART framing error), and generates suggested C code fixes in the dashboard.
+
+---
+
+## Proposed Changes
+
+### Backend Enhancements
+
+#### [NEW] [test_compiler.py](file:///f:/office/main_project/flasher-ai-agent/backend/test_compiler.py)
+- Modular cross-compiler module:
+  - Invokes `arm-none-eabi-gcc` or architecture compiler to compile AI-generated C test stubs into `.hex` files.
+  - Includes target headers for STM32, ESP32, NXP, RP2040, and Generic ARM.
+  - Fallback binary builder for systems without local GCC installed.
+
+#### [MODIFY] [main.py](file:///f:/office/main_project/flasher-ai-agent/backend/main.py)
+- Expose endpoint `POST /api/flasher/generate-and-dump`:
+  - Accepts target MCU + selected IPs list.
+  - Generates C test source code, compiles `.hex`, and dumps it to the connected MCU.
+
+#### [MODIFY] [uart_executor.py](file:///f:/office/main_project/uart-ai-agent/backend/uart_executor.py) & Agent Executors
+- Wire real-time telemetry listening to parse incoming test execution packets (`[TEST_START]`, `[REG_DUMP]`, `[TEST_PASS/FAIL]`, `[TELEMETRY_END]`).
+
+---
+
+### Dashboard UI Enhancements (`mcu-validation-dashboard`)
+
+#### [MODIFY] [MCUFlasherPanel.jsx](file:///f:/office/main_project/mcu-validation-dashboard/src/components/MCUFlasherPanel.jsx)
+- Add **"Generate & Flash AI Test Suite"** button.
+- Displays live step-by-step progress:
+  1. *Generating Target C Test Code...*
+  2. *Compiling C Source $\rightarrow$ Intel .HEX Binary...*
+  3. *Flashing Target Memory via SWD/Serial...*
+  4. *Listening to On-Chip Telemetry & Running Root Cause Analysis...*
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Compiler Toolchains**: To compile custom C test code dynamically on the host PC, toolchains like `arm-none-eabi-gcc` or `gcc` can be installed. For systems without a compiler installed, the system will fallback to pre-compiled multi-architecture test binary templates with dynamic parameter patchers.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+1. **Compilation Test**: Generate C test stub for selected IP, compile to `.hex`, and verify entry vector addresses.
+2. **Flashing & Telemetry Test**: Flash test binary to connected MCU and verify serial log parsing.
+
+### Manual Verification
+1. Connect hardware, select target IPs, click **[Generate & Flash AI Test Suite]**, and verify automated test execution and root cause report in the dashboard UI.

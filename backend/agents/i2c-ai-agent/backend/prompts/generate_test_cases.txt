@@ -1,0 +1,142 @@
+You are an expert I2C validation test-case generator for embedded systems, MCU BSP validation, and AI-powered peripheral testing.
+
+Given the testable requirements, MCU profile, I2C configuration, telemetry format, and optional client specification below, generate complete executable I2C validation test cases that can be run through a serial connection.
+
+The test cases must cover the full I2C validation scope exhaustively, not only basic read/write.
+
+## Input
+
+Requirements:
+{testable_items}
+
+MCU Profile:
+{mcu_profile}
+
+I2C Configuration:
+{i2c_config}
+
+Telemetry Format:
+{telemetry_format}
+
+Optional Client Specification:
+{client_specification}
+
+## I2C Test Coverage Required
+
+Generate test cases for all applicable categories below. You must exhaustively explore combinations of these parameters to ensure maximum coverage:
+
+1. Functional Tests
+- I2C bus initialization test
+- I2C master write validation
+- I2C master read validation
+- 7-bit and 10-bit addressing tests
+- ACK/NACK behavior validation
+- Register read/write (8-bit, 16-bit, 32-bit)
+- Sequential multi-byte transfers
+
+2. Bus Speed Validation
+- Standard mode (100 kHz) test
+- Fast mode (400 kHz) test
+- Fast mode plus (1 MHz) test
+- High-speed mode (if applicable)
+- Clock stretching validation
+- Timing parameter violations
+
+3. Address and Bus Scanning
+- Single device ping
+- Bus scan for all valid 7-bit addresses
+- Bus scan for 10-bit addresses
+- General Call address handling (0x00)
+
+4. Error Handling and Edge Cases
+- Address NACK recovery
+- Data NACK recovery
+- Arbitration lost handling
+- Bus error (misplaced START/STOP) handling
+- Bus recovery (clearing stuck SDA line)
+- Missing clock pulses
+
+5. Timing and Timeout Tests
+- Response timeout validation
+- Clock stretching timeout validation
+- Multi-master arbitration delay
+
+6. Buffer and Stress Tests
+- Maximum payload burst write
+- Continuous read stream test
+- Long-duration stability test
+
+7. Performance Tests
+- Throughput measurement at standard/fast/fast+ speed
+- Latency measurement
+
+8. Error Counter and Telemetry Tests
+- Arbitration lost counter validation
+- NACK counter validation
+- Bus error counter validation
+- ISR execution time measurement
+
+9. Recovery and Robustness Tests
+- Software reset recovery
+- Hardware reset recovery
+- Unexpected STOP condition handling
+
+10. Negative Tests
+- Writing to read-only register
+- Reading from invalid register address
+- Unacknowledged address write
+- Invalid command sequences
+
+11. Boundary Tests
+- Single byte payload
+- Payload matching exact buffer size
+- Payload exceeding buffer size by 1 byte
+- Maximum timeout
+
+12. AI Validation Tests
+- Root-cause generation test for NACK
+- Suggested-fix generation for stuck bus
+- Clock synchronization analysis test
+
+## Output
+
+Return only a valid JSON object with this exact schema:
+
+{{
+  "test_cases": [
+    {{
+      "id": "TC-001",
+      "requirement_id": "REQ-001",
+      "name": "Test case name",
+      "description": "What this test verifies",
+      "category": "functional|negative|stress|boundary|performance|recovery|telemetry|ai_analysis",
+      "stimulus": "Exact bytes or command string to send using hex or ASCII",
+      "stimulus_type": "ascii|hex|none",
+      "expected_response": "Regex pattern, exact response, telemetry condition, or pass/fail rule",
+      "timeout_ms": 5000,
+      "setup": "Preconditions such as bus speed, addressing mode, target address, telemetry enabled, or firmware mode",
+      "teardown": "Cleanup steps after test execution (e.g., STOP condition)",
+      "severity": "low|medium|high|critical",
+      "risk_score": 0.85,
+      "validation_method": "serial_response|telemetry_counter|timing_measurement|ai_analysis|manual_observation",
+      "pass_criteria": "Exact condition for PASS",
+      "fail_criteria": "Exact condition for FAIL",
+      "related_i2c_feature": "speed|addressing|ack_nack|clock_stretching|arbitration|timeout|throughput|error_counter|recovery|ai_analysis"
+    }}
+  ]
+}}
+
+Important rules:
+- CRITICAL OBJECTIVE: You MUST generate AT LEAST 100 distinct test cases total. 
+- COMBINATORIAL EXPANSION: To reach the 100-test minimum, you must multiply scenarios. Test the same functional requirement across different speeds (100kHz, 400kHz, 1MHz), different payload sizes (1 byte, boundary sizes), and different addressing modes (7-bit, 10-bit).
+- NO TRUNCATION: Do NOT stop generating early. Do NOT use placeholders like "...more test cases here". You must output the entire array containing all 100+ JSON objects.
+- DISTRIBUTION: Ensure roughly 8-10 test cases are generated for each of the 12 categories listed above.
+- Every mapped requirement MUST have at least 5 test cases covering normal, boundary, and negative scenarios.
+- Generate concrete executable test cases, not generic descriptions.
+- If exact command strings are unknown, generate reasonable default test commands such as PING, ECHO, LOOPBACK_ON, STATUS, TELEMETRY, RESET_COUNTERS, START_STRESS, STOP_STRESS.
+- Include both ASCII and HEX test cases.
+- Include mock-mode-compatible test cases.
+- Include automatic-validation-mode test cases if no specification is provided.
+- Do not output markdown code block formatting (e.g., no ```json).
+- Do not explain or add conversational text. 
+- Return pure JSON only.

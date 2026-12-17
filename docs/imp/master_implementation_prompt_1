@@ -1,0 +1,383 @@
+# BSP Validation Agent — Master Implementation Prompt
+# Full Project Knowledge + Dynamic Data Implementation Plan
+
+---
+
+## PROJECT OVERVIEW
+
+This is an AI-powered MCU/SoC BSP (Board Support Package) Validation Platform.
+The goal: plug ANY microcontroller board into a PC → auto-detect it → select IPs to test → generate test firmware → flash it → read telemetry → AI analyzes failures → root cause report.
+
+### Architecture: 13 Backend Python Services + 1 React Frontend
+
+```
+PC (Windows/Linux)
+├── mcu-validation-dashboard/   ← React frontend (Vite, port 5173)
+│   └── src/
+│       ├── App.jsx              ← Root layout, agent popup routing
+│       ├── components/
+│       │   ├── MCUFlasherPanel.jsx      ← Board scan + firmware flash UI
+│       │   ├── TestExecutionPanel.jsx   ← Test suite runner UI
+│       │   ├── SystemInfoPanel.jsx      ← Board info display
+│       │   ├── OverviewDashboard.jsx    ← Summary KPI cards
+│       │   ├── AgentsGrid.jsx           ← 12 agent status cards
+│       │   ├── AIAnalysisPanel.jsx      ← Root cause analysis display
+│       │   ├── RealTimeLogsPanel.jsx    ← Live log stream
+│       │   ├── TestResultPanel.jsx      ← Pass/Fail pie chart
+│       │   └── AgentPopup/             ← Per-agent detail modals
+│       └── services/api.js             ← ALL API calls + fallback mock data
+│
+├── flasher-ai-agent/backend/   ← Port 8012: Board detection + firmware flash
+│   ├── board_detector.py        ← USB PnP + serial port scanning
+│   ├── universal_flasher.py     ← PyOCD/ESPTool flash engine
+│   ├── test_compiler.py         ← Dynamic C code generator + Intel HEX builder
+│   └── main.py                  ← FastAPI server: /api/flasher/*
+│
+├── uart-ai-agent/backend/      ← Port 8000: UART test pipeline
+│   ├── main.py                  ← Full LLM+RuleEngine pipeline (682 lines)
+│   ├── uart_executor.py         ← Real UART serial execution
+│   ├── llm_service.py           ← Groq LLM integration
+│   ├── rule_engine.py           ← Fallback rule-based test logic
+│   └── serial_discovery.py      ← COM port discovery
+│
+├── spi-ai-agent/backend/       ← Port 8001
+├── i2c-ai-agent/backend/       ← Port 8002
+├── can-ai-agent/backend/       ← Port 8003
+├── gpio-ai-agent/backend/      ← Port 8004
+├── ethernet-ai-agent/backend/  ← Port 8005
+├── usb-ai-agent/backend/       ← Port 8006
+├── pcie-ai-agent/backend/      ← Port 8007
+├── emmc-ai-agent/backend/      ← Port 8008
+├── hdmi-ai-agent/backend/      ← Port 8009
+├── edp-ai-agent/backend/       ← Port 8010
+├── tft-ai-agent/backend/       ← Port 8011
+│
+└── start_all_agents.py         ← Launches all 13 backends simultaneously
+```
+
+---
+
+## WHAT IS ALREADY IMPLEMENTED
+
+### ✅ Board Detection (PARTIAL - probe presence only)
+- `board_detector.py` dynamically queries Windows `Get-PnpDevice -PresentOnly` via PowerShell
+- Dynamically queries `serial.tools.list_ports.comports()` for live COM ports
+- Correctly detects ST-Link V2 probe by matching `VID_0483&PID_3748` or `stlink` in device name
+- Returns `HARDWARE_DETECTED` with board name, interface, detectedIPs, pinMap
+
+### ✅ Agent Running State
+- `api.js getAgents()` fetches live from all 12 agent `/status` endpoints (ports 8000-8011)
+- Correctly shows RUNNING/IDLE state in AgentsGrid
+
+### ✅ UART Agent Full Pipeline
+- `uart-ai-agent/backend/main.py` has complete LLM-powered pipeline:
+  - BSP analysis → requirement mapping → test generation → prioritization → execution → analysis
+  - Real serial execution via `uart_executor.py`
+  - WebSocket live streaming to frontend at `ws://localhost:8000/ws/pipeline`
+  - Groq LLM with fallback to rule engine
+
+### ✅ Firmware Flash Engine
+- `universal_flasher.py` has real PyOCD flash for ARM Cortex-M and ESPTool for ESP32
+- Falls back to simulation if hardware not available
+
+### ✅ Dynamic C Test Code Generator
+- `test_compiler.py` generates real C source code for selected IPs
+- Compiles to Intel HEX via arm-none-eabi-gcc if available
+- Falls back to synthetic IntelHEX with telemetry vectors
+
+### ✅ Frontend Board Scan
+- `MCUFlasherPanel.jsx` calls live API on mount and on button click
+- Passes board data to `TestExecutionPanel` via `onBoardDetected` callback
+- `TestExecutionPanel.handleBoardDetected()` regenerates test suite from detected IPs
+
+---
+
+## WHAT IS STILL STATIC / NOT IMPLEMENTED
+
+### ❌ 1. True MCU Identification (CRITICAL)
+**Current state:** Returns hardcoded `"STM32F407VG"` based on USB VID/PID of the PROBE, not the target MCU.
+**Problem:** VID `0x0483` PID `0x3748` = ST-Link V2 probe. The same probe is used for STM32F103, F407, F446, L4, H7, etc.
+**Fix needed:** Read STM32 DBGMCU_IDCODE register at `0xE0042000` via PyOCD to get the real chip ID.
+
+```python
+# board_detector.py — _identify_mcu_via_swd() to add:
+def _identify_mcu_via_swd():
+    from pyocd.core.helpers import ConnectHelper
+    STM32_IDCODE_ADDR = 0xE0042000
+    STM32_FLASHSIZE_ADDR = 0x1FFF7A22
+    DEV_ID_MAP = {
+        0x413: ("STM32F407VG", "Cortex-M4 @ 168MHz", "1MB Flash"),
+        0x419: ("STM32F429ZI", "Cortex-M4 @ 180MHz", "2MB Flash"),
+        0x431: ("STM32F411CE", "Cortex-M4 @ 100MHz", "512KB Flash"),
+        0x441: ("STM32F412ZG", "Cortex-M4 @ 100MHz", "1MB Flash"),
+        0x446: ("STM32F303xC", "Cortex-M4 @ 72MHz", "256KB Flash"),
+        0x451: ("STM32F746NG", "Cortex-M7 @ 216MHz", "1MB Flash"),
+        0x452: ("STM32F722ZE", "Cortex-M7 @ 216MHz", "512KB Flash"),
+        0x480: ("STM32H743ZI", "Cortex-M7 @ 480MHz", "2MB Flash"),
+        0x495: ("STM32WB55RG", "Cortex-M4+M0+ @ 64MHz", "1MB Flash"),
+        0x457: ("STM32L031K6", "Cortex-M0+ @ 32MHz", "32KB Flash"),
+    }
+    try:
+        with ConnectHelper.session_with_chosen_target(target_override='cortex_m', auto_unlock=False) as session:
+            idcode_val = session.board.target.read_memory(STM32_IDCODE_ADDR)
+            dev_id = idcode_val & 0xFFF
+            rev_id = (idcode_val >> 16) & 0xFFFF
+            flash_kb = session.board.target.read_memory(STM32_FLASHSIZE_ADDR) & 0xFFFF
+            mcu_name, core_info, _ = DEV_ID_MAP.get(dev_id, (f"STM32 (DEV_ID=0x{dev_id:03X})", "ARM Cortex-M", "Unknown"))
+            return {
+                "mcuName": f"{mcu_name}",
+                "coreInfo": f"{core_info}",
+                "flashSize": f"{flash_kb}KB",
+                "devId": f"0x{dev_id:03X}",
+                "revId": f"0x{rev_id:04X}"
+            }
+    except Exception as e:
+        return None
+```
+
+### ❌ 2. Dashboard KPI Counts (CRITICAL)
+**Current state:** `getDashboardSummary()` in `api.js` returns hardcoded `{totalTests: 1250, passedTests: 1100, ...}`.
+**Fix needed:** Each agent backend must expose a `/api/{agent}/results/summary` endpoint returning live counts. Frontend aggregates all 12 agents.
+
+```python
+# Add to each agent main.py:
+result_counters = {"passed": 0, "failed": 0, "blocked": 0, "total": 0}
+
+@app.get("/api/{agent}/results/summary")
+def get_results_summary():
+    return result_counters
+```
+
+```javascript
+// api.js getDashboardSummary() replacement:
+export const getDashboardSummary = async () => {
+  const agents = [
+    {port: 8000, slug: 'uart'}, {port: 8001, slug: 'spi'}, ...
+  ];
+  let total = 0, passed = 0, failed = 0, blocked = 0;
+  await Promise.all(agents.map(async (a) => {
+    try {
+      const r = await fetch(`http://localhost:${a.port}/api/${a.slug}/results/summary`);
+      const d = await r.json();
+      total += d.total || 0; passed += d.passed || 0;
+      failed += d.failed || 0; blocked += d.blocked || 0;
+    } catch {}
+  }));
+  return { totalTests: total, passedTests: passed, failedTests: failed, blockedTests: blocked,
+           passRate: total > 0 ? Math.round(passed/total*100) : 0 };
+};
+```
+
+### ❌ 3. Test Execution Results (CRITICAL)
+**Current state:** `getTestExecution()` returns a hardcoded 6-item array. Always shows same tests.
+**Fix needed:** Each agent backend must expose `/api/{agent}/results/tests` returning live executed test results.
+
+```python
+# Add to each agent main.py:
+executed_tests = []  # List of {id, name, status, duration, startTime}
+
+@app.get("/api/{agent}/results/tests")
+def get_test_results():
+    return {"tests": executed_tests}
+```
+
+```javascript
+// api.js replacement:
+export const getTestExecution = async () => {
+  const agents = [{port:8000,slug:'uart',name:'UART Agent'}, ...];
+  let allTests = [];
+  await Promise.all(agents.map(async (a) => {
+    try {
+      const r = await fetch(`http://localhost:${a.port}/api/${a.slug}/results/tests`);
+      const d = await r.json();
+      (d.tests||[]).forEach(t => allTests.push({...t, agent: a.name}));
+    } catch {}
+  }));
+  return allTests.length > 0 ? allTests : [];
+};
+```
+
+### ❌ 4. AI Analysis Data (IMPORTANT)
+**Current state:** `getAIAnalysis()` returns hardcoded I2C NACK analysis text.
+**Fix needed:** Each agent backend already generates LLM analysis. Expose it via API.
+
+```python
+# Add to each agent main.py:
+last_analysis = {}
+
+@app.get("/api/{agent}/analysis")
+def get_analysis():
+    return last_analysis or {"detectedIssue": "No analysis yet", "confidence": 0}
+```
+
+```javascript
+// api.js replacement — fetch from the agent with most recent failures:
+export const getAIAnalysis = async () => {
+  const agents = [{port:8000,slug:'uart'}, ...];
+  for (const a of agents) {
+    try {
+      const r = await fetch(`http://localhost:${a.port}/api/${a.slug}/analysis`);
+      const d = await r.json();
+      if (d.confidence > 0) return d;
+    } catch {}
+  }
+  return { detectedIssue: "Run a test suite to generate AI analysis", confidence: 0 };
+};
+```
+
+### ❌ 5. Real-Time Logs (IMPORTANT)
+**Current state:** `RealTimeLogsPanel.jsx` shows hardcoded log entries from `getLogs()` in `api.js`.
+**Fix needed:** Connect the existing WebSocket at `ws://localhost:8000/ws/pipeline` that UART agent already broadcasts on. Extend other agents with same WebSocket. Aggregate logs from all agent WebSockets.
+
+```javascript
+// RealTimeLogsPanel.jsx — replace mock data with WebSocket:
+useEffect(() => {
+  const sockets = [8000,8001,8002,8003,8004].map(port => {
+    const ws = new WebSocket(`ws://localhost:${port}/ws/pipeline`);
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      setLogs(prev => [{
+        timestamp: new Date().toISOString(),
+        agent: `Port ${port}`,
+        level: msg.status === 'error' ? 'ERROR' : 'INFO',
+        message: `${msg.stage}/${msg.substage}: ${JSON.stringify(msg.data).slice(0,100)}`
+      }, ...prev].slice(0, 200));
+    };
+    return ws;
+  });
+  return () => sockets.forEach(ws => ws.close());
+}, []);
+```
+
+### ❌ 6. Agent Pass/Fail Counters in AgentsGrid
+**Current state:** Pass/fail numbers hardcoded: `pass: 150, fail: 2`.
+**Fix needed:** Fetch from `/api/{agent}/results/summary` (same endpoint as #2).
+
+### ❌ 7. Static Fallback Data Removal
+**Current state:** `api.js` `scanConnectedBoard()` falls back to static `STM32F4-DISCOVERY` data if backend offline.
+**Fix needed:** Return a clear error state instead of fake data, so UI shows "Backend Offline" correctly.
+
+```javascript
+// api.js scanConnectedBoard() fix:
+export const scanConnectedBoard = async () => {
+  try {
+    const res = await fetch('http://localhost:8012/api/flasher/scan-board', {signal: AbortSignal.timeout(3000)});
+    const data = await res.json();
+    if (data && data.board) return data.board;
+  } catch (e) {}
+  return { status: 'BACKEND_OFFLINE', boardName: 'Backend Offline', targetMcu: 'Start agents with: python start_all_agents.py --mode real' };
+};
+```
+
+---
+
+## IMPLEMENTATION PRIORITY ORDER
+
+| Priority | Task | File(s) to Edit | Effort |
+|---|---|---|---|
+| 🔴 P1 | True MCU IDCODE detection via PyOCD SWD | `board_detector.py` | 2 hrs |
+| 🔴 P1 | Live result counters in all 12 agent backends | All 12 `agent/backend/main.py` | 3 hrs |
+| 🔴 P1 | Live test results API endpoint in all agents | All 12 `agent/backend/main.py` | 2 hrs |
+| 🟡 P2 | `getDashboardSummary()` aggregate from live APIs | `api.js` | 1 hr |
+| 🟡 P2 | `getTestExecution()` from live agent APIs | `api.js` | 1 hr |
+| 🟡 P2 | `getAgents()` pass/fail from live APIs | `api.js` | 30 min |
+| 🟡 P2 | `getAIAnalysis()` from live agent APIs | `api.js` | 30 min |
+| 🟢 P3 | WebSocket log aggregation in RealTimeLogsPanel | `RealTimeLogsPanel.jsx` | 1 hr |
+| 🟢 P3 | Remove static fallback data from scanConnectedBoard | `api.js` | 15 min |
+| 🟢 P3 | TestResultPanel pie chart from live data | `api.js` + `TestResultPanel.jsx` | 30 min |
+
+---
+
+## THE MASTER IMPLEMENTATION PROMPT
+
+Use this prompt when implementing:
+
+---
+
+**PROMPT:**
+
+You are implementing full real-time dynamic data binding for the BSP Validation Agent project at `f:\office\main_project`.
+
+**Project architecture:**
+- React dashboard at `mcu-validation-dashboard/` (port 5173) — Vite + React
+- 13 Python FastAPI backends: flasher on port 8012, agents on ports 8000–8011
+- All agents launched via `start_all_agents.py --mode real`
+- Agent URLs: `http://localhost:{port}/api/{slug}/{endpoint}`
+- Agent slugs: uart(8000), spi(8001), i2c(8002), can(8003), gpio(8004), ethernet(8005), usb(8006), pcie(8007), emmc(8008), hdmi(8009), edp(8010), tft(8011)
+
+**What you must implement (in order):**
+
+### STEP 1 — True MCU IDCODE Detection (board_detector.py)
+Add function `_identify_mcu_via_swd()` to `flasher-ai-agent/backend/board_detector.py`:
+- Use PyOCD `ConnectHelper.session_with_chosen_target(target_override='cortex_m')`
+- Read memory at `0xE0042000` (STM32 DBGMCU_IDCODE register)
+- Extract `DEV_ID = value & 0xFFF` and `REV_ID = (value >> 16) & 0xFFFF`
+- Read flash size from `0x1FFF7A22`
+- Map DEV_ID to exact MCU name using the table: 0x413=F407, 0x451=F7, 0x480=H7, etc.
+- Call this function inside `_scan_physical_hardware_dynamic()` AFTER detecting the probe
+- Replace the hardcoded `"STM32F407VG (Cortex-M4 @ 168MHz)"` with the real IDCODE result
+- If PyOCD fails (no target connected to SWD), fall back to the VID/PID lookup
+
+### STEP 2 — Add Live Counter Endpoints to All 12 Agent Backends
+For each agent in `{uart,spi,i2c,can,gpio,ethernet,usb,pcie,emmc,hdmi,edp,tft}-ai-agent/backend/main.py`:
+- Add global `result_counters = {"passed": 0, "failed": 0, "blocked": 0, "total": 0}`
+- Add global `executed_tests = []` list
+- Add global `last_analysis = {}`
+- Add endpoint `GET /api/{slug}/results/summary` → returns `result_counters`
+- Add endpoint `GET /api/{slug}/results/tests` → returns `{"tests": executed_tests}`
+- Add endpoint `GET /api/{slug}/analysis` → returns `last_analysis`
+- When test execution runs (in the pipeline), update these counters and lists
+- For UART agent specifically, the pipeline already runs tests — hook the counter update into the existing `run_full_pipeline()` method after each test completes
+
+### STEP 3 — Remove ALL Static Mock Data from api.js
+Edit `mcu-validation-dashboard/src/services/api.js`:
+- Replace `getDashboardSummary()`: aggregate from all 12 `/results/summary` endpoints
+- Replace `getAgents()`: keep status fetch, ALSO fetch pass/fail from `/results/summary`
+- Replace `getTestExecution()`: fetch from all 12 `/results/tests` endpoints, combine
+- Replace `getTestResults()`: compute from live agent summary totals
+- Replace `getAIAnalysis()`: fetch from each `/analysis` endpoint, return first with confidence > 0
+- Replace `getLogs()`: return empty array (logs come from WebSocket now)
+- Fix `scanConnectedBoard()` fallback: return BACKEND_OFFLINE status instead of fake data
+- Keep `flashFirmwareFile()` and `generateAndDumpTestSuite()` as-is (already dynamic)
+
+### STEP 4 — WebSocket Log Aggregation
+Edit `mcu-validation-dashboard/src/components/RealTimeLogsPanel.jsx`:
+- Connect WebSocket to `ws://localhost:8000/ws/pipeline` (UART agent already broadcasts here)
+- Parse incoming messages: `{stage, substage, status, data}`
+- Display as live log entries with timestamp, agent name, level, message
+- Add reconnect logic with 3 second retry
+
+### STEP 5 — Verify Everything Works
+After all changes:
+1. Run `python start_all_agents.py --mode real` in `f:\office\main_project`
+2. Navigate to `http://localhost:5173`
+3. Plug in STM32 board → click Scan Connected Board → verify exact MCU name shown
+4. Click Run Suite → verify live pass/fail counts update
+5. KPI cards should show 0/0 initially and update as tests run
+
+**Rules:**
+- Do NOT replace working dynamic code with static data
+- Do NOT break existing board detection that works
+- All API fallbacks should return empty/zero data, NOT fake hardcoded data
+- Keep the existing simulation mode working for users without hardware
+- Test every endpoint with curl/python before declaring done
+
+---
+
+## CURRENT STATUS CHECKLIST
+
+- [x] Project architecture understood (13 backends + React frontend)
+- [x] Board probe detection — Dynamic (Get-PnpDevice live)
+- [x] COM port detection — Dynamic (serial.tools.list_ports live)
+- [x] Agent running state — Dynamic (fetches /status endpoints)
+- [x] Firmware flash engine — Real PyOCD + ESPTool
+- [x] C test code generator — Dynamic
+- [x] Board scan button — Working, live API call
+- [ ] TRUE MCU IDCODE detection — NOT DONE (still hardcoded per VID/PID)
+- [ ] Live test result counters in agents — NOT DONE
+- [ ] Live test execution list — NOT DONE
+- [ ] Dashboard KPI counts dynamic — NOT DONE
+- [ ] Agent pass/fail numbers dynamic — NOT DONE
+- [ ] AI analysis from real runs — NOT DONE
+- [ ] Real-time WebSocket logs — NOT DONE
+- [ ] Static fallback data removed — NOT DONE

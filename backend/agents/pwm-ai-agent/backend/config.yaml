@@ -1,0 +1,28 @@
+# PWM Agent Configuration
+ollama:
+  host: "http://localhost:11434"
+  model: "qwen3.5:4b"
+  timeout_seconds: 120
+  stream: true
+
+serial:
+  default_baud: 115200
+  probe_timeout_ms: 500
+  read_timeout_ms: 1000
+
+execution:
+  default_mode: "simulation"
+  test_timeout_seconds: 30
+  max_parallel_tests: 1
+
+knowledge_base:
+  db_path: "knowledge_base/pwm_agent.db"
+
+learning:
+  auto_promote_confidence: 0.85
+  run_after_every_n_runs: 3
+
+logging:
+  level: "INFO"
+  format: "jsonl"
+  file: "logs/pipeline.jsonl"

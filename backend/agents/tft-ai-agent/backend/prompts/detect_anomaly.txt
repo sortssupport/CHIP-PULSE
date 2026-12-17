@@ -1,0 +1,1 @@
+Detect anomalies in TFT display metrics (underrun spikes, refresh drops). Output JSON.

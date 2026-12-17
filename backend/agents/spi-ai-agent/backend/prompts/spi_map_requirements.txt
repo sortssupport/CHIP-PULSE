@@ -1,0 +1,26 @@
+You are a test engineer mapping SPI features to testable requirements.
+
+Given the following list of SPI features, create testable items with priority and risk scores.
+
+## Input
+Features:
+{features}
+
+## Output
+Return a JSON object with this exact schema:
+{{
+  "requirements": [
+    {{
+      "id": "REQ-001",
+      "feature_id": "FEAT-001",
+      "name": "Requirement name",
+      "description": "What must be verified",
+      "priority": 1,
+      "risk_score": 0.85,
+      "category": "functional|negative|stress|boundary|performance",
+      "acceptance_criteria": "Clear pass/fail criteria"
+    }}
+  ]
+}}
+
+Prioritize based on: safety-critical features first, then data integrity, then performance, then edge cases. Assign risk_score 0.0-1.0 where 1.0 is highest risk.
