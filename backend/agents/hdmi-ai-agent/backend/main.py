@@ -45,7 +45,7 @@ app = FastAPI(title="HDMI AI Agent API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1)(:[0-9]+)?|null|file://.*)$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -109,11 +109,12 @@ async def get_kb_stats():
 
 @app.post("/api/hdmi/upload")
 async def upload_spec(file: UploadFile = File(...)):
-    os.makedirs("uploads", exist_ok=True)
-    file_path = os.path.join("uploads", file.filename)
+    os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads"), exist_ok=True)
+    safe_name = os.path.basename(str(file.filename or "").replace("\\", "/")) or "upload.bin"
+    file_path = os.path.join(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads"), safe_name)
     with open(file_path, "wb") as f:
         f.write(await file.read())
-    return {"status": "success", "filename": file.filename}
+    return {"status": "success", "filename": safe_name}
 
 @app.post("/api/hdmi/run")
 async def run_pipeline(req: RunRequest):
@@ -354,4 +355,4 @@ class PipelineManager:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8009)
+    uvicorn.run(app, host=os.environ.get("MCU_BIND_HOST", "127.0.0.1"), port=8009)

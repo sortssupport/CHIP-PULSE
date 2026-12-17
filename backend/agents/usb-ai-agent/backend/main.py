@@ -41,7 +41,7 @@ app = FastAPI(title="USB AI Agent API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1)(:[0-9]+)?|null|file://.*)$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -76,11 +76,12 @@ class RunRequest(BaseModel):
 # --- REST API ---
 @app.post("/api/usb/upload")
 async def upload_spec(file: UploadFile = File(...)):
-    os.makedirs("uploads", exist_ok=True)
-    file_path = os.path.join("uploads", file.filename)
+    os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads"), exist_ok=True)
+    safe_name = os.path.basename(str(file.filename or "").replace("\\", "/")) or "upload.bin"
+    file_path = os.path.join(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads"), safe_name)
     with open(file_path, "wb") as f:
         f.write(await file.read())
-    return {"status": "success", "filename": file.filename}
+    return {"status": "success", "filename": safe_name}
 
 @app.get("/api/usb/discover")
 async def discover_ports():
@@ -314,7 +315,7 @@ class PipelineManager:
             
             client_spec = ""
             if self.spec_file:
-                file_path = os.path.join("uploads", self.spec_file)
+                file_path = os.path.join(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads"), os.path.basename(str(self.spec_file or "").replace("\\", "/")))
                 if os.path.exists(file_path):
                     try:
                         import fitz
@@ -844,4 +845,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     logger.info(f"Starting USB AI Agent in {args.mode.upper()} mode")
-    uvicorn.run("main:app", host="0.0.0.0", port=args.port, reload=False)
+    uvicorn.run("main:app", host=os.environ.get("MCU_BIND_HOST", "127.0.0.1"), port=args.port, reload=False)

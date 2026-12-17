@@ -514,7 +514,7 @@ USB_KNOWN_MAP: Dict[tuple, Dict] = {
     (0x1A86, 0x7523): {
         "probe": "CH340", "family": "Generic/Arduino/ESP", "interface": "USB-Serial",
         "fallback_mcu": "Arduino / ESP8266 / STM32 Blue Pill (via CH340)", "pins": PIN_MAP_CH340_GENERIC,
-        "board_candidates": ["Arduino Nano (clone)", "Arduino Uno (clone)", "ESP8266 NodeMCU", "STM32 Blue Pill", "WeMos D1 Mini"],
+        "board_candidates": ["Arduino Nano (clone)", "Arduino Uno (clone)", "ESP8266 NodeMCU", "STM32 Blue Pill", "WeMos D1 Mini", "Sipeed MAIX Bit (K210)"],
     },
     (0x1A86, 0x7522): {
         "probe": "CH340C", "family": "Generic", "interface": "USB-Serial",
@@ -652,12 +652,6 @@ USB_KNOWN_MAP: Dict[tuple, Dict] = {
             "GPIO Agent": "Digital IO pins",
         },
         "board_candidates": ["CH32V003 Mini Dev Board"],
-    },
-    # ── Kendryte K210 / Sipeed MAIX ──────────────────────────────────────────
-    (0x1A86, 0x7523): {  # Overridden by CH340 above; K210 boards usually use CH340 too
-        "probe": "CH340 (K210 / ESP / Arduino)", "family": "Generic", "interface": "USB-Serial",
-        "fallback_mcu": "CH340 target (Arduino/ESP32/K210)", "pins": PIN_MAP_CH340_GENERIC,
-        "board_candidates": ["Arduino Nano", "ESP8266 NodeMCU", "Sipeed MAIX Bit (K210)"],
     },
     # ── Renesas E2 Lite ──────────────────────────────────────────────────────
     (0x045B, 0x0229): {

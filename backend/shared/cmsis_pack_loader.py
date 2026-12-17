@@ -929,8 +929,6 @@ def download_and_ingest_pack_from_url(
     import ssl
 
     ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
 
     req = urllib.request.Request(
         url,
@@ -944,7 +942,7 @@ def download_and_ingest_pack_from_url(
         raise RuntimeError(f"Failed to download remote CMSIS pack from {url}: {e}")
 
     filename = custom_name or os.path.basename(url) or "downloaded_pack.pack"
-    return ingest_cmsis_artifact(content, filename=filename)
+    return load_svd_or_pack(filename, content)
 
 
 def fetch_remote_cmsis_pack(

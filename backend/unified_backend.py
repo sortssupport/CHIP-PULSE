@@ -30,13 +30,7 @@ if sys.platform == "win32":
 # When running as a frozen .exe or standalone script, libusb-1.0.dll is inside _internal.
 # On Python 3.8+ (Windows), os.add_dll_directory() MUST be called or ctypes / C extensions
 # will fail to load DLLs from PATH. We also monkey-patch libusb_package and pre-bind PyUSB.
-def _setup_libusb()
-
-try:
-    from shared.agent_helpers import patch_third_party_hidden_subprocesses
-    patch_third_party_hidden_subprocesses()
-except Exception:
-    pass:
+def _setup_libusb():
     if sys.platform != "win32":
         return
     import ctypes
@@ -313,13 +307,13 @@ def run_server(dir_name: str, port: int, app: FastAPI):
     try:
         config = uvicorn.Config(
             app=app,
-            host="0.0.0.0",
+            host=os.environ.get("MCU_BIND_HOST", "127.0.0.1"),
             port=port,
             log_level="warning",
             access_log=False
         )
         server = uvicorn.Server(config)
-        log(f"[RUNNING] {dir_name:<18} listening on http://127.0.0.1:{port} (0.0.0.0)")
+        log(f"[RUNNING] {dir_name:<18} listening on http://127.0.0.1:{port}")
         server.run()
     except Exception as e:
         log(f"[SERVER CRASH] {dir_name} on Port {port}: {e}\n{traceback.format_exc()}")

@@ -1684,6 +1684,27 @@ void (* const g_pfnVectors[])(void) = {
                     "target_port": tport,
                 }
 
+        # Host execution runs arbitrary code on this PC: opt-in only.
+        if os.environ.get("MCU_ALLOW_HOST_PYTHON", "").strip() != "1":
+            return {
+                "success": False,
+                "stdout": "",
+                "stderr": (
+                    "Host Python execution is disabled for security. Select a MicroPython board "
+                    "COM port as the target, or set MCU_ALLOW_HOST_PYTHON=1 to allow running code on this PC."
+                ),
+                "return_code": 3,
+                "execution_mode": "host_disabled",
+            }
+        if getattr(sys, "frozen", False):
+            return {
+                "success": False,
+                "stdout": "",
+                "stderr": "Host Python execution is unavailable in the packaged app (no Python interpreter bundled).",
+                "return_code": 3,
+                "execution_mode": "host_unavailable",
+            }
+
         run_dir = tempfile.mkdtemp(prefix="mcu_py_run_")
         try:
             entry_name = os.path.basename(req.filename or "script.py")

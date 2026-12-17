@@ -65,8 +65,8 @@ Source: "dist_electron\MCU BSP Validation Platform-win32-x64\*"; DestDir: "{app}
 Source: "dist\mcu_backend\*"; DestDir: "{app}\mcu_backend"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; All Protocol AI Agent Microservices & Knowledge Base
-Source: "..\backend\agents\*"; DestDir: "{app}\backend\agents"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pyc,__pycache__,*.log"
-Source: "..\backend\knowledge_base\*"; DestDir: "{app}\backend\knowledge_base"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pyc,__pycache__,*.log"
+Source: "..\backend\agents\*"; DestDir: "{app}\backend\agents"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pyc,__pycache__,*.log,*.db,uploads,.env,ai_board_cache.json"
+Source: "..\backend\knowledge_base\*"; DestDir: "{app}\backend\knowledge_base"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: "*.pyc,__pycache__,*.log,*.db,uploads,.env,ai_board_cache.json"
 Source: "..\firmware\*"; DestDir: "{app}\firmware"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pyc,__pycache__,*.log,*.o,*.d"
 
 ; Helper Scripts, Shared Modules & CI Runner
@@ -78,7 +78,6 @@ Source: "..\backend\unified_backend.py"; DestDir: "{app}\backend"; Flags: ignore
 Source: "..\backend\test_generator_core.py"; DestDir: "{app}\backend"; Flags: ignoreversion
 Source: "..\Stop_MCU_Platform.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\setup_offline_ai.bat"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\.env"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; Start Menu Shortcuts with Custom Icon

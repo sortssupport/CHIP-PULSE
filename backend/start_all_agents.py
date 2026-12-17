@@ -17,6 +17,29 @@ if sys.platform == "win32":
     except Exception:
         pass
 
+def _load_dotenv():
+    """Load KEY=VALUE pairs from the project .env into os.environ (child agents inherit them).
+
+    Explicitly set environment variables always win over the file.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    for env_file in (os.path.join(here, ".env"), os.path.join(os.path.dirname(here), ".env")):
+        if not os.path.isfile(env_file):
+            continue
+        with open(env_file, "r", encoding="utf-8", errors="ignore") as f:
+            for raw in f:
+                line = raw.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                key = key.strip()
+                if key and key not in os.environ:
+                    os.environ[key] = value.strip().strip('"').strip("'")
+        break
+
+
+_load_dotenv()
+
 AGENTS = [
     {"name": "Flasher Agent", "dir": "flasher-ai-agent", "port": 8012},
     {"name": "UART Agent", "dir": "uart-ai-agent", "port": 8000},

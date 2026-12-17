@@ -37,6 +37,8 @@ import os
 
 import queue
 
+import re
+
 import shutil
 
 import sys
@@ -117,7 +119,7 @@ app.add_middleware(
 
     CORSMiddleware,
 
-    allow_origins=["*"],
+    allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1)(:[0-9]+)?|null|file://.*)$",
 
     allow_credentials=True,
 
@@ -710,7 +712,7 @@ async def flash_firmware(file: UploadFile = File(...), mode: Optional[str] = For
 
     temp_dir = tempfile.mkdtemp()
 
-    file_path = os.path.join(temp_dir, file.filename)
+    file_path = os.path.join(temp_dir, os.path.basename(str(file.filename or "").replace("\\", "/")) or "firmware.bin")
 
 
 
@@ -890,7 +892,7 @@ async def generate_and_dump_test_suite(request: Request):
 
                 for idx, s_file in enumerate(valid_files):
 
-                    temp_doc_path = os.path.join(temp_doc_dir, s_file.filename)
+                    temp_doc_path = os.path.join(temp_doc_dir, os.path.basename(str(s_file.filename or "").replace("\\", "/")) or "document.bin")
 
                     with open(temp_doc_path, "wb") as bf:
 
@@ -1810,7 +1812,7 @@ def main():
 
 
 
-    uvicorn.run(app, host="0.0.0.0", port=args.port)
+    uvicorn.run(app, host=os.environ.get("MCU_BIND_HOST", "127.0.0.1"), port=args.port)
 
 
 
