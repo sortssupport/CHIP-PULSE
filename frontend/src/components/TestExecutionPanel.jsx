@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { PlayCircle, StopCircle, RotateCcw, List, Upload, Plus, Check, ExternalLink, Cpu, Sliders, FileCode, CheckCircle2, AlertCircle, FastForward, ShieldCheck } from 'lucide-react';
 import MCUFlasherPanel from './MCUFlasherPanel';
 import LoopbackSlideDrawer from './LoopbackSlideDrawer';
-import { getMCUTelemetryResults } from '../services/api';
+import { getMCUTelemetryResults, getAgents } from '../services/api';
 
 const CATEGORIES = {
   "Low Speed": [
@@ -119,43 +119,31 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
 
   // Sync live test table rows from running/completed agent backends
   const syncLiveTestsFromBackends = async () => {
-    const activeAgents = Object.values(ALL_IP_MAP);
+    // Uses the shared, cached agent list instead of fetching every agent again
     const liveMap = {};
-    await Promise.all(activeAgents.map(async (info) => {
-      const apiSlug = info.name.toLowerCase().replace(' agent', '').replace(' ', '');
-      try {
-        const [stRes, sumRes] = await Promise.all([
-          fetch(`http://127.0.0.1:${info.port}/api/${apiSlug}/status`, { signal: AbortSignal.timeout(1000) }),
-          fetch(`http://127.0.0.1:${info.port}/api/${apiSlug}/results/summary`, { signal: AbortSignal.timeout(1000) })
-        ]);
-        if (!sumRes.ok) return;
-        const stData = stRes.ok ? await stRes.json() : {};
-        const sumData = await sumRes.json();
-        const passed = Number(sumData.passed || 0);
-        const failed = Number(sumData.failed || 0);
-        const blocked = Number(sumData.blocked || 0);
-        const total = Number(sumData.total || (passed + failed + blocked) || 0);
-        const backendState = String(stData.state || 'IDLE').toUpperCase();
-        if (backendState === 'RUNNING' || total > 0) {
-          let rowStatus = 'NOT RUN';
-          if (backendState === 'RUNNING') rowStatus = 'RUNNING';
-          else if (failed > 0) rowStatus = 'FAIL';
-          else if (passed > 0) rowStatus = 'PASS';
-          else if (blocked > 0) rowStatus = 'BLOCKED';
-          liveMap[info.name] = {
-            status: rowStatus,
-            passedAssertions: passed,
-            failedAssertions: failed,
-            blockedAssertions: blocked,
-            totalAssertions: total,
-            coverage: total > 0 ? Math.min(100, Math.round((passed / total) * 100)) : 0,
-            lastRun: stData.last_run || undefined
-          };
-        }
-      } catch {
-        /* ignore offline agent */
-      }
-    }));
+    const agentsNow = await getAgents().catch(() => []);
+    agentsNow.forEach((ag) => {
+      if (ag.status === 'OFFLINE') return;
+      const passed = Number(ag.pass || 0);
+      const failed = Number(ag.fail || 0);
+      const blocked = Number(ag.blocked || 0);
+      const total = passed + failed + blocked;
+      if (!ag.isRunning && total === 0) return;
+      let rowStatus = 'NOT RUN';
+      if (ag.isRunning) rowStatus = 'RUNNING';
+      else if (failed > 0) rowStatus = 'FAIL';
+      else if (passed > 0) rowStatus = 'PASS';
+      else if (blocked > 0) rowStatus = 'BLOCKED';
+      liveMap[ag.name] = {
+        status: rowStatus,
+        passedAssertions: passed,
+        failedAssertions: failed,
+        blockedAssertions: blocked,
+        totalAssertions: total,
+        coverage: total > 0 ? Math.min(100, Math.round((passed / total) * 100)) : 0,
+        lastRun: ag.lastRun && ag.lastRun !== 'Not run yet' ? ag.lastRun : undefined,
+      };
+    });
 
     if (Object.keys(liveMap).length === 0) return;
     setTests(prev => {
@@ -193,7 +181,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
 
   useEffect(() => {
     syncLiveTestsFromBackends();
-    const syncTimer = setInterval(syncLiveTestsFromBackends, 2500);
+    const syncTimer = setInterval(syncLiveTestsFromBackends, 5000);
     return () => clearInterval(syncTimer);
   }, []);
 
@@ -204,7 +192,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
       setMcuTelemetry(data);
     };
     fetchTel();
-    const interval = setInterval(fetchTel, 3000);
+    const interval = setInterval(fetchTel, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -1021,8 +1009,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                                     agent: test.agent
                                   }
                                 }));
-                                const el = document.getElementById('section-ai');
-                                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                window.dispatchEvent(new CustomEvent('cp-open-ai'));
                               }}
                               title="View AI Root Cause Analysis & Fix for this Failure"
                             >

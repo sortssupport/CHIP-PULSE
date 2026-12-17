@@ -21,7 +21,26 @@ const AGENTS_CONFIG = [
   { name: 'PWM Agent',      type: 'Timer',      port: 8015, slug: 'pwm',      defaultPins: 'PA8 (CH1), PA9 (CH2)' }
 ];
 
-export const getDashboardSummary = async () => {
+
+// ── Shared request cache: one request feeds every panel, nothing runs while the tab is hidden ──
+const _cache = {};
+const cached = (key, ttl, fn) => {
+  const c = _cache[key] || (_cache[key] = {});
+  const now = Date.now();
+  const hidden = typeof document !== 'undefined' && document.hidden;
+  if (c.value !== undefined && (hidden || now - c.at < ttl)) return Promise.resolve(c.value);
+  if (c.inflight) return c.inflight;
+  c.inflight = fn().then((v) => { c.value = v; c.at = Date.now(); return v; })
+    .finally(() => { c.inflight = null; });
+  return c.inflight;
+};
+export const invalidateApiCache = () => { Object.keys(_cache).forEach((k) => delete _cache[k]); };
+if (typeof window !== 'undefined') {
+  ['mcu-agent-stats-updated', 'mcu-board-updated'].forEach((ev) => window.addEventListener(ev, invalidateApiCache));
+}
+
+export const getDashboardSummary = () => cached('getDashboardSummary', 4000, _getDashboardSummary);
+const _getDashboardSummary = async () => {
   let totalTests = 0;
   let passedTests = 0;
   let failedTests = 0;
@@ -79,7 +98,8 @@ export const getDashboardSummary = async () => {
   };
 };
 
-export const getAgents = async () => {
+export const getAgents = () => cached('getAgents', 4000, _getAgents);
+const _getAgents = async () => {
   // Load live execution stats cache
   let liveStats = {};
   if (typeof window !== 'undefined') {
@@ -273,7 +293,8 @@ export const runFullValidation = async () => {
   return { success: true, message: `Sequential validation complete (${results.length} agents)`, executed: results };
 };
 
-export const getTestExecution = async () => {
+export const getTestExecution = () => cached('getTestExecution', 4500, _getTestExecution);
+const _getTestExecution = async () => {
   let allExecuted = [];
 
   // Query live executed tests across all agents
@@ -313,7 +334,8 @@ export const getTestExecution = async () => {
   ];
 };
 
-export const getTestResults = async () => {
+export const getTestResults = () => cached('getTestResults', 4000, _getTestResults);
+const _getTestResults = async () => {
   let passed = 0;
   let failed = 0;
   let blocked = 0;
@@ -400,7 +422,8 @@ export const getLogs = async () => {
   return [];
 };
 
-export const getAIAnalysis = async () => {
+export const getAIAnalysis = () => cached('getAIAnalysis', 5500, _getAIAnalysis);
+const _getAIAnalysis = async () => {
   // Query live AI analysis across all agents
   for (const agent of AGENTS_CONFIG) {
     try {
@@ -778,7 +801,9 @@ export const exportCSV = async () => {
 let _inFlightStatusScan = null;
 let _inFlightForceScan = null;
 
-export const scanConnectedBoard = async (forceRescan = false) => {
+export const scanConnectedBoard = (forceRescan = false) =>
+  forceRescan ? _scanConnectedBoard(true) : cached('board', 2500, () => _scanConnectedBoard(false));
+const _scanConnectedBoard = async (forceRescan = false) => {
   if (!forceRescan && _inFlightStatusScan) {
     return _inFlightStatusScan;
   }
@@ -1090,7 +1115,8 @@ export const setAIEngineMode = async (mode) => {
 /**
  * Fetch genuine physical loopback telemetry results reported directly from MCU silicon.
  */
-export const getMCUTelemetryResults = async () => {
+export const getMCUTelemetryResults = () => cached('getMCUTelemetryResults', 3000, _getMCUTelemetryResults);
+const _getMCUTelemetryResults = async () => {
   try {
     const res = await fetch(`${API_BASE}:8012/api/flasher/telemetry/results`, {
       signal: AbortSignal.timeout(2000)

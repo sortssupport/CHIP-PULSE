@@ -157,7 +157,7 @@ export default function RealTimeLogsPanel() {
     const interval = setInterval(() => {
       fetchBoardTelemetry();
       fetchSerialStatus();
-    }, 600);
+    }, 1500);
     return () => clearInterval(interval);
   }, [fetchBoardTelemetry, fetchSerialStatus]);
 
@@ -632,7 +632,7 @@ export default function RealTimeLogsPanel() {
                           window.dispatchEvent(new CustomEvent('mcu-diagnose-error', {
                             detail: { message: log.message, agent: log.agent }
                           }));
-                          document.getElementById('section-ai')?.scrollIntoView({ behavior: 'smooth' });
+                          window.dispatchEvent(new CustomEvent('cp-open-ai'));
                         }}
                         style={{
                           marginLeft: '0.5rem',

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 
 import SideNav from './components/SideNav';
 
-import OverviewDashboard from './components/OverviewDashboard';
+import ClientDashboard from './components/ClientDashboard';
 
 import TestExecutionPanel from './components/TestExecutionPanel';
 
@@ -14,7 +14,7 @@ import SettingsPanel from './components/SettingsPanel';
 
 import AgentsGrid from './components/AgentsGrid';
 
-import AIAnalysisPanel from './components/AIAnalysisPanel';
+import AIHelpLauncher from './components/AIHelpLauncher';
 
 import RealTimeLogsPanel from './components/RealTimeLogsPanel';
 
@@ -154,11 +154,15 @@ function App() {
 
           {/* Section 1: Overview Metric Cards + Reports & Analysis + Hardware System Info */}
 
-          <div id="section-overview" className="top-overview-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+          <div id="section-overview" className="cp-dash">
 
-            <OverviewDashboard />
+            <ClientDashboard onAgentClick={(name) => setActiveAgent(name)} />
 
-            <ReportsLogsPanel />
+            <div className="cp-dash-reports">
+
+              <ReportsLogsPanel />
+
+            </div>
 
           </div>
 
@@ -204,19 +208,9 @@ function App() {
 
           {/* Section 5 & 6: AI Analysis Panel + Real Time Logs Panel */}
 
-          <div className="grid-2">
+          <div id="section-logs" style={{ width: '100%', minWidth: 0 }}>
 
-            <div id="section-ai">
-
-              <AIAnalysisPanel />
-
-            </div>
-
-            <div id="section-logs">
-
-              <RealTimeLogsPanel />
-
-            </div>
+            <RealTimeLogsPanel />
 
           </div>
 
@@ -255,6 +249,12 @@ function App() {
         </div>
 
       </div>
+
+
+
+      {/* Floating AI Help */}
+
+      <AIHelpLauncher />
 
 
 

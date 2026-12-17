@@ -15,10 +15,11 @@ export default function WaveField() {
     let w = 0, h = 0, dpr = 1, raf = 0, t = 0, last = performance.now();
     let mx = 0.5, my = 0.5, tmx = 0.5, tmy = 0.5;
 
-    const COLS = 64, ROWS = 30;
+    const COLS = 44, ROWS = 20;
+    const FRAME_MS = 1000 / 30;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = 1;
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w * dpr;
@@ -65,13 +66,12 @@ export default function WaveField() {
           const rad = (0.6 + near * 1.5) * (1 + hot * 0.8);
 
           if (hot > 0.02) {
-            ctx.fillStyle = `rgba(232,155,12,${0.18 + hot * 0.6 * near + 0.1})`;
+            ctx.fillStyle = `rgba(232,155,12,${0.28 + hot * 0.6 * near})`;
           } else {
-            ctx.fillStyle = `rgba(29,47,74,${0.05 + near * 0.22})`;
+            ctx.fillStyle = `rgba(29,47,74,${0.06 + near * 0.24})`;
           }
-          ctx.beginPath();
-          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
-          ctx.fill();
+          const sz = rad * 1.7;
+          ctx.fillRect(sx - sz / 2, sy - sz / 2, sz, sz);
         }
         // faint contour line along each row
         ctx.strokeStyle = `rgba(29,47,74,${0.015 + (1 - zN) * 0.05})`;
@@ -81,19 +81,18 @@ export default function WaveField() {
         ctx.stroke();
       }
 
-      // soft fade so the field sits behind content
-      const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, 'rgba(244,242,236,0.92)');
-      g.addColorStop(0.45, 'rgba(244,242,236,0.25)');
-      g.addColorStop(1, 'rgba(244,242,236,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
     };
 
+    let acc = 0;
     const loop = (now) => {
-      t += Math.min(0.05, (now - last) / 1000);
+      const dt = now - last;
       last = now;
-      draw();
+      acc += dt;
+      if (acc >= FRAME_MS) {
+        t += Math.min(0.1, acc / 1000);
+        acc = 0;
+        draw();
+      }
       raf = requestAnimationFrame(loop);
     };
 

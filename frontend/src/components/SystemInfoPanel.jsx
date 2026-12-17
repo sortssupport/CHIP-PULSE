@@ -39,7 +39,7 @@ export default function SystemInfoPanel() {
 
   useEffect(() => {
     fetchInfo();
-    const pollMs = info?.backendOffline ? 1500 : 5000;
+    const pollMs = info?.backendOffline ? 5000 : 8000;
     const interval = setInterval(fetchInfo, pollMs);
     const offReady = window.electronAPI?.onBackendReady?.(fetchInfo);
     window.addEventListener('mcu-board-updated', fetchInfo);

@@ -16,7 +16,7 @@ export default function AgentsGrid({ onAgentClick }) {
   useEffect(() => {
     const fetchAgents = () => getAgents().then(setAgents);
     fetchAgents();
-    const interval = setInterval(fetchAgents, 1000);
+    const interval = setInterval(fetchAgents, 5000);
 
     const handleUpdate = () => fetchAgents();
     window.addEventListener('mcu-agent-stats-updated', handleUpdate);

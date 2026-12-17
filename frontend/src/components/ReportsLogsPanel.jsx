@@ -61,11 +61,7 @@ export default function ReportsLogsPanel() {
   };
 
   const handleAdvancedFailureAnalysis = () => {
-    const el = document.getElementById('section-ai');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-      showNotification('Opening AI Root Cause & Failure Analysis...');
-    }
+    window.dispatchEvent(new CustomEvent('cp-open-ai'));
   };
 
   return (

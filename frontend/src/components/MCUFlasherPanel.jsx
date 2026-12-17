@@ -81,7 +81,7 @@ export default function MCUFlasherPanel({ onBoardDetected, onValidationTriggered
       handleScanBoard(false);
     });
     if (!boardInfo || boardInfo.status === 'BACKEND_OFFLINE') {
-      const timer = setInterval(() => handleScanBoard(false), 1000);
+      const timer = setInterval(() => handleScanBoard(false), 4000);
       return () => {
         clearInterval(timer);
         if (offReady) offReady();

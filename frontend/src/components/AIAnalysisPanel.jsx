@@ -70,7 +70,7 @@ export default function AIAnalysisPanel() {
     };
 
     refreshAnalysis();
-    const interval = setInterval(refreshAnalysis, 2500);
+    const interval = setInterval(refreshAnalysis, 6000);
     return () => clearInterval(interval);
   }, []);
 

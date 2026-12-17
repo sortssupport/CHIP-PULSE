@@ -12,7 +12,7 @@ export default function TestResultPanel() {
 
   useEffect(() => {
     fetchResults();
-    const interval = setInterval(fetchResults, 2000);
+    const interval = setInterval(fetchResults, 5000);
     window.addEventListener('mcu-agent-stats-updated', fetchResults);
     return () => {
       clearInterval(interval);
