@@ -84,6 +84,9 @@ class IPSpec:
     driver_card: Optional[Callable[["PipelineRun", Dict[str, int]], dict]] = None
     pin_label: Callable[[dict], str] = lambda tc: str(tc.get("pins", ""))
     error_counters: List[str] = field(default_factory=list)  # result keys summed into driver card
+    instance_keys: List[str] = field(default_factory=lambda: ["instance"])  # test-case keys that select a pin-mux instance
+    failure_fix_hint: Optional[str] = None   # default suggestedFix when RCA gives none
+    failure_confidence: int = 70             # default confidence when RCA gives none
     run_request_model: Type[RunRequest] = RunRequest
 
 
@@ -560,7 +563,7 @@ class PipelineRun:
             active_instance = None
             for tc in test_cases:
                 self._check_stop()
-                inst = tc.get("instance")
+                inst = next((str(tc[k]) for k in self.spec.instance_keys if tc.get(k)), None)
                 if hw_connected and inst and inst != active_instance and hasattr(executor, "apply_pinmux_phase"):
                     await executor.apply_pinmux_phase(
                         deinit_instances=[active_instance] if active_instance else [], mux_instance=inst)
@@ -763,9 +766,10 @@ class PipelineRun:
             rca = ft.get("root_cause_analysis", {})
             agent.last_analysis = {
                 "detectedIssue": ft.get("raw_log", f"{name} test failure detected")[:200],
-                "rootCause": rca.get("root_cause", "Unknown root cause"),
-                "suggestedFix": rca.get("suggested_fix", f"Review {name} configuration and timing"),
-                "confidence": rca.get("confidence", 70), "affectedIP": name,
+                "rootCause": rca.get("root_cause", ft.get("reasoning") or "Unknown root cause"),
+                "suggestedFix": rca.get("suggested_fix",
+                                        self.spec.failure_fix_hint or f"Review {name} configuration and timing"),
+                "confidence": rca.get("confidence", self.spec.failure_confidence), "affectedIP": name,
                 "severity": rca.get("severity", "Medium"), "relatedLogs": [ft.get("raw_log", "")[:150]]}
         elif n_blocked and not n_pass:
             bt = evaluated[0] if evaluated else {}

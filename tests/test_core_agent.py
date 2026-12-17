@@ -208,5 +208,34 @@ def test_stop_interrupts_pipeline(tmp_path):
     assert not any(m["stage"] == "execution" for m in msgs)
 
 
+FRAMEWORK_AGENTS = ["uart", "spi", "i2c", "can", "gpio", "adc", "dac", "pwm"]
+
+_LOAD_SNIPPET = r"""
+import importlib.util, json, os, sys
+sys.argv = ["main.py"]
+spec = importlib.util.spec_from_file_location("agent_main", "main.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+print(json.dumps({"slug": mod.agent.spec.slug,
+                  "paths": sorted(p for p in (getattr(r, "path", None) for r in mod.app.routes) if p)}))
+"""
+
+
+@pytest.mark.parametrize("slug", FRAMEWORK_AGENTS)
+def test_framework_agent_loads_with_legacy_routes(slug):
+    """Each migrated agent's main.py builds an IPAgent exposing the legacy route set."""
+    import json
+    import subprocess
+
+    agent_dir = os.path.join(BACKEND, "agents", f"{slug}-ai-agent", "backend")
+    proc = subprocess.run([sys.executable, "-X", "utf8", "-c", _LOAD_SNIPPET], cwd=agent_dir,
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    info = json.loads(proc.stdout.strip().splitlines()[-1])
+    assert info["slug"] == slug
+    expected = {p.replace("/api/uart/", f"/api/{slug}/") for p in LEGACY_UART_ROUTES}
+    assert expected <= set(info["paths"]), expected - set(info["paths"])
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
