@@ -68,17 +68,17 @@ export default function AIEngineSelector() {
         return {
           label: 'Local AI (Ollama)',
           sub: engineStatus.modelName || 'qwen3.5:4b',
-          color: '#a855f7',
+          color: 'var(--c-violet)',
           bgColor: 'rgba(168, 85, 247, 0.15)',
-          icon: <HardDrive size={14} color="#a855f7" />
+          icon: <HardDrive size={14} color="var(--c-violet)" />
         };
       }
       return {
         label: 'Rule Engine',
         sub: 'Deterministic Fallback',
-        color: '#f59e0b',
+        color: 'var(--c-amber)',
         bgColor: 'rgba(245, 158, 11, 0.15)',
-        icon: <Zap size={14} color="#f59e0b" />
+        icon: <Zap size={14} color="var(--c-amber)" />
       };
     }
     if (mode === 'online') {
@@ -86,17 +86,17 @@ export default function AIEngineSelector() {
         return {
           label: 'Online (Groq)',
           sub: engineStatus.modelName || 'openai/gpt-oss-20b',
-          color: '#22c55e',
+          color: 'var(--c-green)',
           bgColor: 'rgba(34, 197, 94, 0.15)',
-          icon: <Cloud size={14} color="#22c55e" />
+          icon: <Cloud size={14} color="var(--c-green)" />
         };
       }
       return {
         label: 'Rule Engine',
         sub: 'Deterministic Fallback',
-        color: '#f59e0b',
+        color: 'var(--c-amber)',
         bgColor: 'rgba(245, 158, 11, 0.15)',
-        icon: <Zap size={14} color="#f59e0b" />
+        icon: <Zap size={14} color="var(--c-amber)" />
       };
     }
     // mode === 'auto'
@@ -104,26 +104,26 @@ export default function AIEngineSelector() {
       return {
         label: 'Online (Groq)',
         sub: engineStatus.modelName || 'openai/gpt-oss-20b',
-        color: '#22c55e',
+        color: 'var(--c-green)',
         bgColor: 'rgba(34, 197, 94, 0.15)',
-        icon: <Cloud size={14} color="#22c55e" />
+        icon: <Cloud size={14} color="var(--c-green)" />
       };
     }
     if (engineStatus.activeProvider === 'ollama' && engineStatus.ollamaAvailable) {
       return {
         label: 'Local AI (Ollama)',
         sub: engineStatus.modelName || 'qwen3.5:4b',
-        color: '#a855f7',
+        color: 'var(--c-violet)',
         bgColor: 'rgba(168, 85, 247, 0.15)',
-        icon: <HardDrive size={14} color="#a855f7" />
+        icon: <HardDrive size={14} color="var(--c-violet)" />
       };
     }
     return {
       label: 'Rule Engine',
       sub: 'Deterministic Fallback',
-      color: '#f59e0b',
+      color: 'var(--c-amber)',
       bgColor: 'rgba(245, 158, 11, 0.15)',
-      icon: <Zap size={14} color="#f59e0b" />
+      icon: <Zap size={14} color="var(--c-amber)" />
     };
   };
 
@@ -138,13 +138,13 @@ export default function AIEngineSelector() {
       padding: '0.4rem 0.85rem',
       borderRadius: 'var(--radius-md)',
       border: '1px solid var(--border-color)',
-      boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+      boxShadow: '0 2px 4px rgba(14, 22, 38, 0.023)'
     }}>
       {/* Icon and Label */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
         <Cpu size={18} color="var(--accent-color)" />
         <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
-          AI Engine:
+          AI:
         </span>
       </div>
 
@@ -165,9 +165,9 @@ export default function AIEngineSelector() {
           outline: 'none'
         }}
       >
-        <option value="auto">Auto (Smart Detect - Online with Fallback)</option>
-        <option value="online">Force Online (Groq)</option>
-        <option value="offline">Force Offline (Local AI)</option>
+        <option value="auto">Auto</option>
+        <option value="online">Online only</option>
+        <option value="offline">Offline only</option>
       </select>
 
       {/* Active Engine Live Badge */}

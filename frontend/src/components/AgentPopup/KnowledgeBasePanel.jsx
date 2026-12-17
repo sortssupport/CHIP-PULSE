@@ -47,7 +47,7 @@ export default function KnowledgeBasePanel({ apiUrl = "http://127.0.0.1:8000/api
           <Database size={20} color="var(--accent-color)" />
           <h3 style={{ fontWeight: 600 }}>Knowledge Base</h3>
         </div>
-        <span style={{ fontSize: '0.7rem', color: offline ? '#f87171' : '#22c55e' }}>
+        <span style={{ fontSize: '0.7rem', color: offline ? 'var(--c-red)' : 'var(--c-green)' }}>
           {offline ? 'DB Offline' : 'Live SQLite'}
         </span>
       </div>

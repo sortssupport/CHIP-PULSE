@@ -13,14 +13,14 @@ export default function HardwareWaveformScope() {
   const [metrics, setMetrics] = useState({
     trigger_status: 'AUTO',
     trigger_badge: 'AUTO (DC / FLAT)',
-    trigger_color: '#d97706',
+    trigger_color: 'var(--c-amber-deep)',
     adc_vpp: '0.00 V',
     adc_vavg: '0.00 V',
     adc_vmin: '0.00 V',
     adc_vmax: '0.00 V',
     pwm_freq: '0.0 Hz (Off)',
     pwm_duty: '0.0%',
-    signal_health: 'Initializing Hardware Scope...',
+    signal_health: 'Starting...',
     tim1_running: false
   });
 
@@ -87,11 +87,11 @@ export default function HardwareWaveformScope() {
     const height = canvas.height;
 
     // 1. Scope Background
-    ctx.fillStyle = '#0b1120';
+    ctx.fillStyle = '#FBFAF6';
     ctx.fillRect(0, 0, width, height);
 
     // 2. Oscilloscope Grid
-    ctx.strokeStyle = '#1e293b';
+    ctx.strokeStyle = 'rgba(14, 22, 38, 0.07)';
     ctx.lineWidth = 1;
 
     const numDivsX = 10;
@@ -111,7 +111,7 @@ export default function HardwareWaveformScope() {
     ctx.stroke();
 
     // Center Crosshairs
-    ctx.strokeStyle = '#334155';
+    ctx.strokeStyle = 'rgba(14, 22, 38, 0.2)';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(0, height / 2);
@@ -125,9 +125,9 @@ export default function HardwareWaveformScope() {
 
     // 3. Render CH1: Real ADC Analog Trace (Cyan)
     if ((activeChannel === 'adc' || activeChannel === 'both') && adcSamples.length > 0) {
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#0B6FA4';
       ctx.lineWidth = 2.5;
-      ctx.shadowColor = 'rgba(56, 189, 248, 0.4)';
+      ctx.shadowColor = 'rgba(11, 111, 164, 0.25)';
       ctx.shadowBlur = 6;
       ctx.beginPath();
 
@@ -148,9 +148,9 @@ export default function HardwareWaveformScope() {
 
     // 4. Render CH2: Real PWM Square Logic Trace (Yellow)
     if ((activeChannel === 'pwm' || activeChannel === 'both') && pwmSamples.length > 0) {
-      ctx.strokeStyle = '#facc15';
+      ctx.strokeStyle = '#D98E04';
       ctx.lineWidth = 2.0;
-      ctx.shadowColor = 'rgba(250, 204, 21, 0.4)';
+      ctx.shadowColor = 'rgba(232, 155, 12, 0.35)';
       ctx.shadowBlur = 4;
       ctx.beginPath();
 
@@ -197,25 +197,25 @@ export default function HardwareWaveformScope() {
     : metrics.trigger_badge;
 
   const currentBadgeColor = !targetConnected
-    ? '#dc2626'
+    ? 'var(--c-red-deep)'
     : !isRunning
-    ? '#0284c7'
+    ? 'var(--c-sky)'
     : metrics.trigger_color;
 
   return (
     <div style={{
-      background: 'rgba(15, 23, 42, 0.95)',
-      border: '1px solid #334155',
+      background: 'rgba(255, 255, 255, 0.95)',
+      border: '1px solid var(--line-strong)',
       borderRadius: '12px',
       padding: '1.25rem',
-      color: '#f8fafc',
+      color: 'var(--ink)',
       fontFamily: 'Inter, system-ui, sans-serif'
     }}>
       {/* Scope Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <div style={{
-            background: 'linear-gradient(135deg, #059669, #10b981)',
+            background: 'linear-gradient(135deg, var(--c-green-deep), var(--c-green))',
             padding: '8px',
             borderRadius: '8px',
             display: 'flex',
@@ -226,7 +226,7 @@ export default function HardwareWaveformScope() {
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              Real-Time Hardware Waveform & Logic Scope
+              Signal Viewer
               <span style={{
                 fontSize: '0.75rem',
                 padding: '2px 8px',
@@ -239,19 +239,19 @@ export default function HardwareWaveformScope() {
                 {currentBadgeText}
               </span>
             </h3>
-            <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-              Live Silicon Burst: CH1: ADC Analog In (PA0) | CH2: PWM Logic Out (PA8)
+            <span style={{ fontSize: '0.8rem', color: 'var(--ink-3)' }}>
+              CH1: analog input (PA0) · CH2: PWM output (PA8)
             </span>
           </div>
         </div>
 
         {/* Controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', background: '#1e293b', borderRadius: '6px', padding: '2px', border: '1px solid #334155' }}>
+          <div style={{ display: 'flex', background: 'var(--surface-2)', borderRadius: '6px', padding: '2px', border: '1px solid var(--line-strong)' }}>
             <button
               onClick={() => setActiveChannel('both')}
               style={{
-                background: activeChannel === 'both' ? '#0284c7' : 'transparent',
+                background: activeChannel === 'both' ? 'var(--c-sky)' : 'transparent',
                 color: '#fff',
                 border: 'none',
                 borderRadius: '4px',
@@ -265,8 +265,8 @@ export default function HardwareWaveformScope() {
             <button
               onClick={() => setActiveChannel('adc')}
               style={{
-                background: activeChannel === 'adc' ? '#0284c7' : 'transparent',
-                color: '#38bdf8',
+                background: activeChannel === 'adc' ? 'var(--c-sky)' : 'transparent',
+                color: 'var(--c-sky)',
                 border: 'none',
                 borderRadius: '4px',
                 padding: '4px 10px',
@@ -279,8 +279,8 @@ export default function HardwareWaveformScope() {
             <button
               onClick={() => setActiveChannel('pwm')}
               style={{
-                background: activeChannel === 'pwm' ? '#0284c7' : 'transparent',
-                color: '#facc15',
+                background: activeChannel === 'pwm' ? 'var(--c-sky)' : 'transparent',
+                color: 'var(--c-amber)',
                 border: 'none',
                 borderRadius: '4px',
                 padding: '4px 10px',
@@ -296,9 +296,9 @@ export default function HardwareWaveformScope() {
             onClick={handleSingleCapture}
             disabled={loading}
             style={{
-              background: '#334155',
-              color: '#f8fafc',
-              border: '1px solid #475569',
+              background: 'var(--line-strong)',
+              color: 'var(--ink)',
+              border: '1px solid var(--ink-3)',
               borderRadius: '6px',
               padding: '0.4rem 0.75rem',
               fontSize: '0.8rem',
@@ -315,7 +315,7 @@ export default function HardwareWaveformScope() {
           <button
             onClick={() => setIsRunning(!isRunning)}
             style={{
-              background: isRunning ? '#dc2626' : '#059669',
+              background: isRunning ? 'var(--c-red-deep)' : 'var(--c-green-deep)',
               color: '#fff',
               border: 'none',
               borderRadius: '6px',
@@ -334,7 +334,7 @@ export default function HardwareWaveformScope() {
       </div>
 
       {/* Screen Canvas */}
-      <div style={{ position: 'relative', width: '100%', borderRadius: '8px', overflow: 'hidden', border: '2px solid #334155' }}>
+      <div style={{ position: 'relative', width: '100%', borderRadius: '8px', overflow: 'hidden', border: '2px solid var(--line-strong)' }}>
         <canvas
           ref={canvasRef}
           width={800}
@@ -372,27 +372,27 @@ export default function HardwareWaveformScope() {
           )}
         </div>
 
-        <div style={{ position: 'absolute', bottom: '10px', right: '12px', background: 'rgba(15, 23, 42, 0.85)', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', color: '#94a3b8' }}>
-          Burst Rate: <strong>64 Samples / 10 µs</strong>
+        <div style={{ position: 'absolute', bottom: '10px', right: '12px', background: 'rgba(255, 255, 255, 0.85)', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', color: 'var(--ink-3)' }}>
+          Speed: <strong>64 Samples / 10 µs</strong>
         </div>
       </div>
 
       {/* Metrics Bar */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.75rem', marginTop: '1rem' }}>
-        <div style={{ background: '#1e293b', padding: '0.75rem', borderRadius: '8px', border: '1px solid #334155' }}>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>ADC Signal Vpp (PA0)</div>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#38bdf8' }}>{metrics.adc_vpp}</div>
+        <div style={{ background: 'var(--surface-2)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--line-strong)' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-3)' }}>Analog level (PA0)</div>
+          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--c-sky)' }}>{metrics.adc_vpp}</div>
         </div>
-        <div style={{ background: '#1e293b', padding: '0.75rem', borderRadius: '8px', border: '1px solid #334155' }}>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>PWM Frequency (PA8)</div>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#facc15' }}>{metrics.pwm_freq}</div>
+        <div style={{ background: 'var(--surface-2)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--line-strong)' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-3)' }}>PWM speed (PA8)</div>
+          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--c-amber)' }}>{metrics.pwm_freq}</div>
         </div>
-        <div style={{ background: '#1e293b', padding: '0.75rem', borderRadius: '8px', border: '1px solid #334155' }}>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>PWM Duty Cycle</div>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#4ade80' }}>{metrics.pwm_duty}</div>
+        <div style={{ background: 'var(--surface-2)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--line-strong)' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-3)' }}>PWM Duty Cycle</div>
+          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--c-green)' }}>{metrics.pwm_duty}</div>
         </div>
-        <div style={{ background: '#1e293b', padding: '0.75rem', borderRadius: '8px', border: '1px solid #334155' }}>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Signal Status</div>
+        <div style={{ background: 'var(--surface-2)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--line-strong)' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-3)' }}>Status</div>
           <div style={{ fontSize: '0.95rem', fontWeight: 700, color: metrics.trigger_color }}>
             {metrics.signal_health}
           </div>

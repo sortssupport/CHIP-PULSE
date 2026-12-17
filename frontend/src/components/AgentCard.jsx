@@ -5,9 +5,9 @@ import { Play, Square, FileTerminal, Settings2 } from 'lucide-react';
 export default function AgentCard({ agent, onClick }) {
   const getStatusColor = (status) => {
     const s = String(status || '').toUpperCase();
-    if (s.includes('RUN') || s === 'CONNECTED') return '#22c55e';
-    if (s.includes('DISCONNECT') || s.includes('ERR') || s === 'OFFLINE') return '#ef4444';
-    if (s === 'READY' || s === 'PASS') return '#3b82f6';
+    if (s.includes('RUN') || s === 'CONNECTED') return 'var(--c-green)';
+    if (s.includes('DISCONNECT') || s.includes('ERR') || s === 'OFFLINE') return 'var(--c-red)';
+    if (s === 'READY' || s === 'PASS') return 'var(--c-blue)';
     return 'var(--text-secondary)';
   };
 
@@ -36,7 +36,7 @@ export default function AgentCard({ agent, onClick }) {
           <div style={{
             width: '8px', height: '8px', borderRadius: '50%',
             backgroundColor: getStatusColor(agent.status),
-            boxShadow: isRunning ? '0 0 8px #22c55e' : 'none',
+            boxShadow: isRunning ? '0 0 8px var(--c-green)' : 'none',
             animation: isRunning ? 'pulse 1.5s infinite' : 'none'
           }} />
           <span style={{ fontSize: '0.75rem', fontWeight: 600, color: getStatusColor(agent.status) }}>

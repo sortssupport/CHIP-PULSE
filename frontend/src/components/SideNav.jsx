@@ -1,53 +1,39 @@
 import React, { useEffect, useState } from 'react';
 
-import { 
-
-  LayoutDashboard, 
-
-  PlayCircle, 
-
-  Boxes, 
-
-  Sparkles, 
-
-  Terminal, 
-
-  PieChart,
-
-  Cpu, 
-
+import {
+  Gauge,
+  Play,
+  BarChart3,
+  Cpu,
+  Lightbulb,
+  ScrollText,
+  AudioWaveform,
+  FileCode2,
+  Settings,
   ArrowUp,
-
-  Sun,
-
-  Moon,
-
   ChevronLeft,
-
   ChevronRight,
-
-  Code2,
-
-  Activity
-
 } from 'lucide-react';
+
+import ChipPulseLogo from './brand/ChipPulseLogo';
 
 
 
 const NAV_ITEMS = [
-  { id: 'section-overview', label: 'Overview Metrics', icon: LayoutDashboard },
-  { id: 'section-execution', label: 'Test Execution', icon: PlayCircle },
-  { id: 'section-results', label: 'Results & Summary', icon: PieChart },
-  { id: 'section-agents', label: 'IP Agents (12)', icon: Boxes },
-  { id: 'section-ai', label: 'AI Root Cause', icon: Sparkles },
-  { id: 'section-logs', label: 'Real-Time Logs', icon: Terminal },
-  { id: 'section-scope-registers', label: 'Waveform & SVD (Area 3)', icon: Activity },
-  { id: 'section-ide', label: 'Embedded Studio IDE', icon: Code2 },
+  { id: 'section-overview', label: 'Overview', icon: Gauge },
+  { id: 'section-execution', label: 'Run Tests', icon: Play },
+  { id: 'section-results', label: 'Results', icon: BarChart3 },
+  { id: 'section-agents', label: 'Test Agents', icon: Cpu },
+  { id: 'section-ai', label: 'AI Help', icon: Lightbulb },
+  { id: 'section-logs', label: 'Live Logs', icon: ScrollText },
+  { id: 'section-scope-registers', label: 'Signals & Registers', icon: AudioWaveform },
+  { id: 'section-ide', label: 'Code Editor', icon: FileCode2 },
+  { id: 'section-settings', label: 'Settings', icon: Settings },
 ];
 
 
 
-export default function SideNav({ theme, onToggleTheme }) {
+export default function SideNav() {
 
   const [activeSection, setActiveSection] = useState('section-overview');
 
@@ -141,13 +127,13 @@ export default function SideNav({ theme, onToggleTheme }) {
 
         style={{ cursor: 'pointer' }}
 
-        title="MCU Validation Platform - Scroll to top"
+        title="CHIPPULSE - Scroll to top"
 
       >
 
         <div className="side-nav-logo">
 
-          <Cpu size={24} color="var(--accent-color)" />
+          <ChipPulseLogo size={34} animated={false} />
 
         </div>
 
@@ -155,9 +141,9 @@ export default function SideNav({ theme, onToggleTheme }) {
 
           <div className="side-nav-brand-text">
 
-            <span className="side-nav-title">MCU Platform</span>
+            <span className="side-nav-title">CHIPPULSE</span>
 
-            <span className="side-nav-subtitle">Validation Suite</span>
+            <span className="side-nav-subtitle">Chip Testing</span>
 
           </div>
 
@@ -227,27 +213,13 @@ export default function SideNav({ theme, onToggleTheme }) {
 
           <ArrowUp size={16} />
 
-          {!collapsed && <span>Back to Top</span>}
+          {!collapsed && <span>Back to top</span>}
 
         </button>
 
 
 
-        <button 
 
-          className="side-nav-action-btn"
-
-          onClick={onToggleTheme}
-
-          title={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
-
-        >
-
-          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-
-          {!collapsed && <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>}
-
-        </button>
 
 
 

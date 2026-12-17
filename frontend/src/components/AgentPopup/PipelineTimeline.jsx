@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircle2, Loader2, Circle, AlertCircle } from 'lucide-react';
 
 const STAGES = [
-  { id: 'planning', label: 'Planning', color: '#a855f7' },
-  { id: 'execution', label: 'Execution', color: '#3b82f6' },
-  { id: 'evaluation', label: 'Evaluation', color: '#22c55e' },
-  { id: 'results', label: 'Results', color: '#ef4444' },
+  { id: 'planning', label: 'Planning', color: 'var(--c-violet)' },
+  { id: 'execution', label: 'Execution', color: 'var(--c-blue)' },
+  { id: 'evaluation', label: 'Evaluation', color: 'var(--c-green)' },
+  { id: 'results', label: 'Results', color: 'var(--c-red)' },
 ];
 
 function getStageStatus(stageState, stageId, allState) {

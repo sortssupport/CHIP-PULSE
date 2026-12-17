@@ -30,7 +30,7 @@ const PreviewBSP = (d) => (
 
   <div className="preview-list">
 
-    {d.files_parsed?.map(f => <div key={f} className="preview-file">📄 {f}</div>)}
+    {d.files_parsed?.map(f => <div key={f} className="preview-file">{f}</div>)}
 
     {d.summary && <div className="preview-summary">{d.summary}</div>}
 
@@ -238,7 +238,7 @@ const PreviewExpectedActual = (d) => (
 
       <span className={`preview-match ${d.match ? 'match-pass' : 'match-fail'}`}>
 
-        {d.match ? '✓ Match' : '✗ Mismatch'}
+        {d.match ? 'Match' : '✗ Mismatch'}
 
       </span>
 
@@ -264,7 +264,7 @@ const PreviewAnomaly = (d) => (
 
         <div key={i} className="preview-row preview-warn">
 
-          <span className="preview-label">⚠ {a.metric}:</span>
+          <span className="preview-label">{a.metric}:</span>
 
           <span className="preview-value">{a.explanation?.substring(0, 60)}</span>
 
@@ -378,7 +378,7 @@ const PreviewSummary = (d) => (
 
         <span className="preview-label">
 
-          {fs.status === 'validated' ? '✅' : fs.status === 'partial' ? '⚠️' : fs.status === 'blocked' ? '🚫' : '⏳'} {fs.name}
+          {fs.status === 'validated' ? '' : fs.status === 'partial' ? '' : fs.status === 'blocked' ? '' : ''} {fs.name}
 
         </span>
 
@@ -402,7 +402,7 @@ const PreviewReport = (d) => (
 
       <>
 
-        <div className="preview-summary preview-ok">✓ Report ready</div>
+        <div className="preview-summary preview-ok">Report ready</div>
 
         {d.timestamp && <div className="preview-row"><span className="preview-label">Generated:</span><span className="preview-value">{d.timestamp}</span></div>}
 
@@ -626,7 +626,7 @@ export default function PCIeAgentPopup({ onClose }) {
 
     { id: 'status_calc', name: 'Pass/Fail Status', renderPreview: PreviewPassFail, renderFull: FullPassFail },
 
-    { id: 'root_cause', name: 'Root Cause Analysis', renderPreview: PreviewRootCause, renderFull: FullRootCause },
+    { id: 'root_cause', name: 'Why It Failed', renderPreview: PreviewRootCause, renderFull: FullRootCause },
 
     { id: 'summary', name: 'Validation Summary', renderPreview: PreviewSummary, renderFull: FullSummary },
 
@@ -730,7 +730,7 @@ export default function PCIeAgentPopup({ onClose }) {
 
             <ListChecks size={16} /> 
 
-            <span>Generated Test Cases</span>
+            <span>Tests</span>
 
             {testCases.length > 0 && <span className="popup-tab-badge">{testCases.length}</span>}
 
@@ -746,7 +746,7 @@ export default function PCIeAgentPopup({ onClose }) {
 
             <Layers size={16} /> 
 
-            <span>4-Stage Pipeline Flow & Diagnostics</span>
+            <span>Steps</span>
 
           </button>
 
@@ -790,19 +790,19 @@ export default function PCIeAgentPopup({ onClose }) {
 
           <div className="pipeline-flow">
 
-            <PipelineColumn title="Test Planning" color="#a855f7" substages={planningStages}
+            <PipelineColumn title="Test Planning" color="var(--c-violet)" substages={planningStages}
 
               stageState={socketState.planning || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Test Execution" color="#3b82f6" substages={executionStages}
+            <PipelineColumn title="Run Tests" color="var(--c-blue)" substages={executionStages}
 
               stageState={socketState.execution || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Test Evaluation" color="#22c55e" substages={evaluationStages}
+            <PipelineColumn title="Test Evaluation" color="var(--c-green)" substages={evaluationStages}
 
               stageState={socketState.evaluation || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Results & Validation" color="#ef4444" substages={resultsStages}
+            <PipelineColumn title="Results & Validation" color="var(--c-red)" substages={resultsStages}
 
               stageState={socketState.results || {}} onCardExpand={handleCardExpand} />
 

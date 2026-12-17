@@ -20,16 +20,16 @@ export default function TestResultPanel() {
     };
   }, []);
 
-  if (!results) return <div className="panel">Loading results...</div>;
+  if (!results) return <div className="panel">Loading...</div>;
 
   return (
     <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 className="panel-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <PieChartIcon size={20} color="var(--accent-color)" /> Validation Summary &amp; Analytics
+          <PieChartIcon size={20} color="var(--accent-color)" /> Results
         </h2>
         <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-          Overall Chip Coverage: <strong style={{ color: '#22c55e' }}>{results.coverage}%</strong>
+          Total coverage: <strong style={{ color: 'var(--c-green)' }}>{results.coverage}%</strong>
         </span>
       </div>
 
@@ -72,7 +72,7 @@ export default function TestResultPanel() {
 
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem', fontSize: '0.8rem' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Functional IP Coverage</span>
+              <span style={{ color: 'var(--text-secondary)' }}>Coverage</span>
               <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{results.coverage}%</span>
             </div>
             <div style={{ width: '100%', height: '8px', backgroundColor: 'var(--bg-tertiary)', borderRadius: '4px', overflow: 'hidden' }}>
@@ -84,7 +84,7 @@ export default function TestResultPanel() {
         {/* Recent Failures or All-Pass Banner */}
         <div style={{ background: 'var(--bg-secondary)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--border-color)', minHeight: '120px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <h3 style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0 0 0.5rem 0', fontWeight: 600 }}>
-            Recent Failure Watchdog
+            Recent Failures
           </h3>
           {results.recentFailures && results.recentFailures.length > 0 ? (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
@@ -96,9 +96,9 @@ export default function TestResultPanel() {
               ))}
             </ul>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#22c55e', fontSize: '0.85rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--c-green)', fontSize: '0.85rem' }}>
               <ShieldCheck size={20} />
-              <span>All executed test cases passed with zero critical violations.</span>
+              <span>All tests passed. No problems found.</span>
             </div>
           )}
         </div>

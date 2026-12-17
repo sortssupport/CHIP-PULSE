@@ -97,7 +97,7 @@ export default function GeneratedTestCasesView({
       <div className="tests-header-bar">
         <div className="tests-header-info">
           <div className="tests-header-title-row">
-            <Cpu size={20} color="#3b82f6" />
+            <Cpu size={20} color="var(--c-blue)" />
             <h3 className="tests-header-title">
               Generated Test Suite — {agentName}
             </h3>
@@ -105,7 +105,7 @@ export default function GeneratedTestCasesView({
             <span className="tests-count-badge">{testCases.length} Test Cases</span>
           </div>
           <p className="tests-header-desc">
-            Physical hardware register & protocol test cases generated from HAL drivers and specifications.
+            Tests made from your drivers and files.
           </p>
         </div>
 
@@ -172,7 +172,7 @@ export default function GeneratedTestCasesView({
               onClick={onSwitchToPipeline}
               title="View the 4-stage pipeline execution cards (Planning, Execution, Evaluation, Results)"
             >
-              <Layers size={15} color="#3b82f6" /> View 4-Stage Diagnostics
+              <Layers size={15} color="var(--c-blue)" /> View Steps
             </button>
           )}
           {onRun && (
@@ -182,7 +182,7 @@ export default function GeneratedTestCasesView({
               disabled={isRunning}
             >
               {isRunning ? <RotateCcw size={15} className="spinner" /> : <Play size={15} />}
-              {isRunning ? 'Running Pipeline...' : 'Run Test Suite'}
+              {isRunning ? 'Running Pipeline...' : 'Run Tests'}
             </button>
           )}
         </div>
@@ -309,8 +309,8 @@ export default function GeneratedTestCasesView({
               <tr>
                 <td colSpan="8" className="empty-tests-cell">
                   <div className="empty-tests-content">
-                    <AlertCircle size={32} color="#f59e0b" />
-                    <h4>No Matching Test Cases Found</h4>
+                    <AlertCircle size={32} color="var(--c-amber)" />
+                    <h4>No tests found</h4>
                     <p>
                       {testCases.length === 0 
                         ? 'No test cases have been generated yet. Run the pipeline to parse firmware drivers and generate tests.'
@@ -318,7 +318,7 @@ export default function GeneratedTestCasesView({
                     </p>
                     {testCases.length === 0 && onRun && (
                       <button className="btn btn-primary" onClick={onRun} style={{ marginTop: '0.75rem' }}>
-                        <Play size={16} /> Generate & Run Test Suite Now
+                        <Play size={16} /> Make & Run Tests
                       </button>
                     )}
                   </div>
@@ -336,14 +336,14 @@ export default function GeneratedTestCasesView({
           justifyContent: 'space-between',
           alignItems: 'center',
           padding: '0.75rem 1.25rem',
-          background: 'rgba(15, 23, 42, 0.65)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'rgba(255, 255, 255, 0.65)',
+          borderTop: '1px solid rgba(14, 22, 38, 0.044)',
           borderRadius: '0 0 8px 8px',
           fontSize: '0.85rem',
-          color: 'var(--text-secondary, #94a3b8)'
+          color: 'var(--text-secondary, var(--ink-3))'
         }}>
           <div>
-            Showing <strong style={{ color: '#fff' }}>{pageSize === 'ALL' ? 1 : (currentPage - 1) * pageSize + 1}</strong> to <strong style={{ color: '#fff' }}>{pageSize === 'ALL' ? filteredCases.length : Math.min(currentPage * pageSize, filteredCases.length)}</strong> of <strong style={{ color: '#38bdf8' }}>{filteredCases.length}</strong> test cases
+            Showing <strong style={{ color: '#fff' }}>{pageSize === 'ALL' ? 1 : (currentPage - 1) * pageSize + 1}</strong> to <strong style={{ color: '#fff' }}>{pageSize === 'ALL' ? filteredCases.length : Math.min(currentPage * pageSize, filteredCases.length)}</strong> of <strong style={{ color: 'var(--c-sky)' }}>{filteredCases.length}</strong> test cases
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -352,9 +352,9 @@ export default function GeneratedTestCasesView({
               value={pageSize} 
               onChange={(e) => setPageSize(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}
               style={{
-                background: 'rgba(30, 41, 59, 0.8)',
+                background: 'rgba(255, 255, 255, 0.8)',
                 color: '#fff',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
+                border: '1px solid rgba(14, 22, 38, 0.083)',
                 borderRadius: '4px',
                 padding: '0.25rem 0.5rem',
                 fontSize: '0.82rem',
@@ -375,9 +375,9 @@ export default function GeneratedTestCasesView({
                   onClick={() => setCurrentPage(1)}
                   style={{
                     padding: '0.25rem 0.5rem',
-                    background: currentPage <= 1 ? 'rgba(255,255,255,0.04)' : 'rgba(30, 41, 59, 0.9)',
-                    color: currentPage <= 1 ? 'rgba(255,255,255,0.2)' : '#fff',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    background: currentPage <= 1 ? 'rgba(14, 22, 38, 0.022)' : 'rgba(255, 255, 255, 0.9)',
+                    color: currentPage <= 1 ? 'rgba(14, 22, 38, 0.11)' : '#fff',
+                    border: '1px solid rgba(14, 22, 38, 0.055)',
                     borderRadius: '4px',
                     cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
                   }}
@@ -390,9 +390,9 @@ export default function GeneratedTestCasesView({
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   style={{
                     padding: '0.25rem 0.6rem',
-                    background: currentPage <= 1 ? 'rgba(255,255,255,0.04)' : 'rgba(30, 41, 59, 0.9)',
-                    color: currentPage <= 1 ? 'rgba(255,255,255,0.2)' : '#fff',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    background: currentPage <= 1 ? 'rgba(14, 22, 38, 0.022)' : 'rgba(255, 255, 255, 0.9)',
+                    color: currentPage <= 1 ? 'rgba(14, 22, 38, 0.11)' : '#fff',
+                    border: '1px solid rgba(14, 22, 38, 0.055)',
                     borderRadius: '4px',
                     cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
                   }}
@@ -401,7 +401,7 @@ export default function GeneratedTestCasesView({
                   ‹ Prev
                 </button>
 
-                <span style={{ margin: '0 0.5rem', color: '#e2e8f0', fontWeight: '500' }}>
+                <span style={{ margin: '0 0.5rem', color: 'var(--ink)', fontWeight: '500' }}>
                   Page {currentPage} of {totalPages}
                 </span>
 
@@ -410,9 +410,9 @@ export default function GeneratedTestCasesView({
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                   style={{
                     padding: '0.25rem 0.6rem',
-                    background: currentPage >= totalPages ? 'rgba(255,255,255,0.04)' : 'rgba(30, 41, 59, 0.9)',
-                    color: currentPage >= totalPages ? 'rgba(255,255,255,0.2)' : '#fff',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    background: currentPage >= totalPages ? 'rgba(14, 22, 38, 0.022)' : 'rgba(255, 255, 255, 0.9)',
+                    color: currentPage >= totalPages ? 'rgba(14, 22, 38, 0.11)' : '#fff',
+                    border: '1px solid rgba(14, 22, 38, 0.055)',
                     borderRadius: '4px',
                     cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer'
                   }}
@@ -425,9 +425,9 @@ export default function GeneratedTestCasesView({
                   onClick={() => setCurrentPage(totalPages)}
                   style={{
                     padding: '0.25rem 0.5rem',
-                    background: currentPage >= totalPages ? 'rgba(255,255,255,0.04)' : 'rgba(30, 41, 59, 0.9)',
-                    color: currentPage >= totalPages ? 'rgba(255,255,255,0.2)' : '#fff',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    background: currentPage >= totalPages ? 'rgba(14, 22, 38, 0.022)' : 'rgba(255, 255, 255, 0.9)',
+                    color: currentPage >= totalPages ? 'rgba(14, 22, 38, 0.11)' : '#fff',
+                    border: '1px solid rgba(14, 22, 38, 0.055)',
                     borderRadius: '4px',
                     cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer'
                   }}

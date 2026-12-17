@@ -68,11 +68,11 @@ const getCoverageData = (test) => {
     pct = 100;
   }
 
-  let color = '#64748b';
-  if (status === 'PASS') color = '#22c55e';
-  else if (status === 'FAIL') color = '#ef4444';
-  else if (status === 'BLOCKED') color = '#f59e0b';
-  else if (status === 'RUNNING') color = '#3b82f6';
+  let color = 'var(--ink-3)';
+  if (status === 'PASS') color = 'var(--c-green)';
+  else if (status === 'FAIL') color = 'var(--c-red)';
+  else if (status === 'BLOCKED') color = 'var(--c-amber)';
+  else if (status === 'RUNNING') color = 'var(--c-blue)';
 
   // Format dynamic display string
   let display = '-';
@@ -500,7 +500,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
   // Master Sequential Full-Chip Regression Runner (Step 3)
   const handleRunSuite = async () => {
     if (tests.length === 0) {
-      alert('No agents selected. Use "Select IPs Manually" or upload firmware to add agents.');
+      alert('No agents selected. Use "Pick Tests" or upload firmware to add agents.');
       return;
     }
 
@@ -508,7 +508,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
     const tel = await getMCUTelemetryResults();
     const hasPhysicalTelemetry = tel?.firmwareFlashed || Object.keys(tel?.ipResults || {}).length > 0;
     if (!hasPhysicalTelemetry) {
-      setFlashWarning("⚠️ MCU Validation Firmware Not Dumped! Genuine physical loopback validation requires dumping the test firmware to the microcontroller first. Please click '</> Generate C Code, Compile .HEX & Dump to MCU' above so the MCU silicon can run real hardware tests.");
+      setFlashWarning("MCU Validation Firmware Not Dumped! Genuine physical loopback validation requires dumping the test firmware to the microcontroller first. Please click '</> Generate C Code, Compile .HEX & Dump to MCU' above so the MCU silicon can run real hardware tests.");
       return;
     }
     setFlashWarning(null);
@@ -812,22 +812,22 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
             display: 'flex',
             alignItems: 'center',
             gap: '0.75rem',
-            color: '#f87171',
+            color: 'var(--c-red)',
             fontSize: '0.85rem'
           }}>
-            <AlertCircle size={22} color="#ef4444" style={{ flexShrink: 0 }} />
+            <AlertCircle size={22} color="var(--c-red)" style={{ flexShrink: 0 }} />
             <div style={{ flex: 1 }}>
-              <strong style={{ display: 'block', color: '#fca5a5', marginBottom: '0.2rem' }}>
-                Hardware Gate: Validation Firmware Not Yet Dumped to MCU
+              <strong style={{ display: 'block', color: 'var(--c-red)', marginBottom: '0.2rem' }}>
+                Load the test code onto your board first
               </strong>
               <span>{flashWarning}</span>
             </div>
             <button
               className="btn btn-primary"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              style={{ fontSize: '0.78rem', padding: '0.4rem 0.8rem', background: '#dc2626', border: 'none', whiteSpace: 'nowrap' }}
+              style={{ fontSize: '0.78rem', padding: '0.4rem 0.8rem', background: 'var(--c-red-deep)', border: 'none', whiteSpace: 'nowrap' }}
             >
-              Go to Flasher ↑
+              Go to Connect ↑
             </button>
           </div>
         )}
@@ -835,7 +835,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
         {/* Header bar with controls */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <h2 className="panel-title" style={{ margin: 0 }}>Live Test Execution</h2>
+            <h2 className="panel-title" style={{ margin: 0 }}>Run Tests</h2>
 
             {/* Trigger Box beside Live Test Execution */}
             <button
@@ -850,14 +850,14 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                 fontSize: '0.82rem',
                 borderColor: 'rgba(59, 130, 246, 0.4)',
                 background: 'rgba(59, 130, 246, 0.08)',
-                color: '#60a5fa',
+                color: 'var(--c-blue)',
                 borderRadius: '6px',
                 cursor: 'pointer'
               }}
             >
-              <ShieldCheck size={16} color="#3b82f6" />
-              <span>Pinout &amp; Loopback Matrix</span>
-              <span style={{ fontSize: '0.72rem', background: 'rgba(59, 130, 246, 0.2)', padding: '1px 6px', borderRadius: '10px', color: '#93c5fd', fontWeight: 600 }}>
+              <ShieldCheck size={16} color="var(--c-blue)" />
+              <span>Pin Map</span>
+              <span style={{ fontSize: '0.72rem', background: 'rgba(59, 130, 246, 0.2)', padding: '1px 6px', borderRadius: '10px', color: 'var(--c-blue)', fontWeight: 600 }}>
                 82% → 100%
               </span>
             </button>
@@ -866,10 +866,10 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
             <button
               className="btn btn-secondary"
               onClick={() => setShowManualModal(true)}
-              title="Select IPs Manually"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.4rem 0.75rem', fontSize: '0.82rem', borderColor: 'var(--accent-color)', color: '#3b82f6' }}
+              title="Pick Tests"
+              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.4rem 0.75rem', fontSize: '0.82rem', borderColor: 'var(--accent-color)', color: 'var(--c-blue)' }}
             >
-              <List size={16} /> Select IPs Manually
+              <List size={16} /> Pick Tests
             </button>
           </div>
 
@@ -879,7 +879,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
             </button>
 
             <button className="btn btn-primary" onClick={handleRunSuite} disabled={isSuiteRunning} style={{ background: isSuiteRunning ? 'var(--accent-color)' : undefined }}>
-              <PlayCircle size={16} /> {isSuiteRunning ? "Running Full Regression..." : "Run Full Chip Regression"}
+              <PlayCircle size={16} /> {isSuiteRunning ? "Running Full Regression..." : "Run All Tests"}
             </button>
           </div>
         </div>
@@ -897,18 +897,18 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
             gap: '0.4rem'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
-              <span style={{ fontWeight: 600, color: '#60a5fa', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <span style={{ fontWeight: 600, color: 'var(--c-blue)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <FastForward size={16} /> {regressionStatus.message}
               </span>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                 Step {regressionStatus.step} of {regressionStatus.total}
               </span>
             </div>
-            <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+            <div style={{ width: '100%', height: '6px', background: 'rgba(14, 22, 38, 0.055)', borderRadius: '3px', overflow: 'hidden' }}>
               <div style={{
                 width: `${(regressionStatus.step / regressionStatus.total) * 100}%`,
                 height: '100%',
-                background: '#3b82f6',
+                background: 'var(--c-blue)',
                 transition: 'width 0.4s ease'
               }} />
             </div>
@@ -918,9 +918,9 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
         {/* Firmware Auto-Detection Banner */}
         {detectedSummary && (
           <div style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: '8px', padding: '0.6rem 1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#22c55e', fontWeight: 500 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--c-green)', fontWeight: 500 }}>
               <FileCode size={18} />
-              <span>Firmware Parsed: <strong>{detectedSummary.fileName}</strong> — Automatically detected <strong>{detectedSummary.count} IP Agents</strong> & mapped GPIO pins!</span>
+              <span>Firmware read: <strong>{detectedSummary.fileName}</strong> — found <strong>{detectedSummary.count} IP Agents</strong> & matched the GPIO pins</span>
             </div>
             <span style={{ color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.8rem' }} onClick={() => setDetectedSummary(null)}>✕ Dismiss</span>
           </div>
@@ -929,9 +929,9 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
         {/* Empty state — no static data */}
         {tests.length === 0 && (
           <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-secondary)', border: '1px dashed var(--border-color)', borderRadius: '8px', marginBottom: '1rem' }}>
-            <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🔌</div>
-            <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>No Tests Configured</div>
-            <div style={{ fontSize: '0.85rem' }}>Scan a board to auto-detect IPs, upload firmware, or use <strong>Select IPs Manually</strong></div>
+            <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}></div>
+            <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>No tests yet</div>
+            <div style={{ fontSize: '0.85rem' }}>Scan a board, add firmware, or use <strong>Pick Tests</strong></div>
           </div>
         )}
         {/* Test Execution Table — only shown when tests exist */}
@@ -940,12 +940,12 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-secondary)' }}>
-                  <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>IP / Agent</th>
+                  <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Agent</th>
                   <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Status</th>
-                  <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Test Coverage (%)</th>
-                  <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Assertions (Passed/Total)</th>
+                  <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Coverage</th>
+                  <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Checks passed</th>
                   <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Severity</th>
-                  <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Pins / Interface</th>
+                  <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Pins</th>
                   <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap' }}>Duration</th>
                   <th style={{ padding: '0.55rem 0.75rem', whiteSpace: 'nowrap', textAlign: 'right' }}>Action</th>
                 </tr>
@@ -960,8 +960,8 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                       className="test-row-hover"
                       onClick={() => onOpenAgentPopup && onOpenAgentPopup(test.agent)}
                     >
-                      <td style={{ padding: '0.5rem 0.75rem', fontWeight: 600, color: '#3b82f6', display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap' }}>
-                        <Cpu size={15} color="#3b82f6" />
+                      <td style={{ padding: '0.5rem 0.75rem', fontWeight: 600, color: 'var(--c-blue)', display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap' }}>
+                        <Cpu size={15} color="var(--c-blue)" />
                         <span>{test.agent}</span>
                         <ExternalLink size={12} style={{ opacity: 0.6 }} />
                       </td>
@@ -970,7 +970,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                       </td>
                       <td style={{ padding: '0.5rem 0.75rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: '100px' }}>
-                          <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden' }}>
+                          <div style={{ flex: 1, height: '6px', background: 'rgba(14, 22, 38, 0.044)', borderRadius: '3px', overflow: 'hidden' }}>
                             <div style={{
                               width: `${cov.percent}%`,
                               height: '100%',
@@ -991,9 +991,9 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                           fontWeight: 700,
                           padding: '0.12rem 0.45rem',
                           borderRadius: '4px',
-                          background: cov.percent === 100 ? 'rgba(34, 197, 94, 0.15)' : (cov.isRunning ? 'rgba(59, 130, 246, 0.15)' : 'rgba(255,255,255,0.05)'),
-                          color: cov.isPending ? '#64748b' : cov.color,
-                          border: `1px solid ${cov.isPending ? 'rgba(255,255,255,0.1)' : cov.color}35`,
+                          background: cov.percent === 100 ? 'rgba(34, 197, 94, 0.15)' : (cov.isRunning ? 'rgba(59, 130, 246, 0.15)' : 'rgba(14, 22, 38, 0.028)'),
+                          color: cov.isPending ? 'var(--ink-3)' : cov.color,
+                          border: `1px solid ${cov.isPending ? 'rgba(14, 22, 38, 0.055)' : cov.color}35`,
                           display: 'inline-block'
                         }}>
                           {cov.display}
@@ -1013,7 +1013,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                           {test.status === 'FAIL' && (
                             <button
                               className="btn btn-secondary"
-                              style={{ padding: '0.2rem 0.5rem', fontSize: '0.74rem', borderColor: '#ef4444', color: '#f87171', background: 'rgba(239, 68, 68, 0.1)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+                              style={{ padding: '0.2rem 0.5rem', fontSize: '0.74rem', borderColor: 'var(--c-red)', color: 'var(--c-red)', background: 'rgba(239, 68, 68, 0.1)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
                               onClick={() => {
                                 window.dispatchEvent(new CustomEvent('mcu-diagnose-error', {
                                   detail: {
@@ -1026,7 +1026,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                               }}
                               title="View AI Root Cause Analysis & Fix for this Failure"
                             >
-                              ⚡ AI RCA
+                              Ask AI
                             </button>
                           )}
                           <button
@@ -1035,7 +1035,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                             onClick={() => onOpenAgentPopup && onOpenAgentPopup(test.agent)}
                             title="Open AI Agent Pipeline Card"
                           >
-                            <RotateCcw size={12} /> Open Card
+                            <RotateCcw size={12} /> Open
                           </button>
                         </div>
                       </td>
@@ -1049,16 +1049,16 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
 
         {/* MODAL: Select IPs Manually */}
         {showManualModal && (
-          <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000, padding: '1rem' }}>
-            <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '12px', width: '100%', maxWidth: '900px', maxHeight: '90vh', overflowY: 'auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.5)' }}>
+          <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(14, 22, 38, 0.338)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000, padding: '1rem' }}>
+            <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '12px', width: '100%', maxWidth: '900px', maxHeight: '90vh', overflowY: 'auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', boxShadow: '0 20px 25px -5px rgba(14, 22, 38, 0.225)' }}>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem' }}>
                 <div>
                   <h3 style={{ fontSize: '1.25rem', fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Sliders size={20} color="#3b82f6" /> Select Peripheral IPs Manually
+                    <Sliders size={20} color="var(--c-blue)" /> Pick Tests
                   </h3>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0.25rem 0 0 0' }}>
-                    Choose which IP agents to include in the Live Test Execution table across Low Speed, High Speed, and Multi Media categories.
+                    Choose which parts of the chip you want to test.
                   </p>
                 </div>
                 <button className="btn btn-secondary" style={{ padding: '0.3rem 0.6rem' }} onClick={() => setShowManualModal(false)}>✕</button>
@@ -1068,7 +1068,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
                 {Object.entries(CATEGORIES).map(([catName, agentsList]) => (
                   <div key={catName} style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                    <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#3b82f6', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--c-blue)', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span>{catName}</span>
                       <span style={{ fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.1)', padding: '0.15rem 0.5rem', borderRadius: '12px' }}>{agentsList.length} IPs</span>
                     </div>
@@ -1086,12 +1086,12 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                               padding: '0.5rem 0.75rem',
                               borderRadius: '6px',
                               background: isSelected ? 'rgba(59, 130, 246, 0.15)' : 'var(--bg-secondary)',
-                              border: isSelected ? '1px solid #3b82f6' : '1px solid var(--border-color)',
+                              border: isSelected ? '1px solid var(--c-blue)' : '1px solid var(--border-color)',
                               transition: 'all 0.2s'
                             }}
                           >
                             <div>
-                              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: isSelected ? '#3b82f6' : 'var(--text-primary)' }}>{agentObj.name}</div>
+                              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: isSelected ? 'var(--c-blue)' : 'var(--text-primary)' }}>{agentObj.name}</div>
                               <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{agentObj.type} • {agentObj.defaultTest}</div>
                             </div>
 
@@ -1118,7 +1118,7 @@ export default function TestExecutionPanel({ onOpenAgentPopup }) {
                 <div style={{ display: 'flex', gap: '0.75rem' }}>
                   <button className="btn btn-secondary" onClick={() => setShowManualModal(false)}>Cancel</button>
                   <button className="btn btn-primary" onClick={handleApplyManualSelection}>
-                    <CheckCircle2 size={16} /> Confirm & Update Execution Table
+                    <CheckCircle2 size={16} /> Save
                   </button>
                 </div>
               </div>

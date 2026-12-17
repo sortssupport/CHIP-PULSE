@@ -285,9 +285,9 @@ export default function AIAnalysisPanel() {
 
   const getSeverityStyle = (sev) => {
     const s = String(sev || 'low').toLowerCase();
-    if (s.includes('crit') || s.includes('high')) return { bg: 'rgba(239, 68, 68, 0.15)', text: '#ef4444', border: 'rgba(239, 68, 68, 0.4)' };
-    if (s.includes('med')) return { bg: 'rgba(245, 158, 11, 0.15)', text: '#f59e0b', border: 'rgba(245, 158, 11, 0.4)' };
-    return { bg: 'rgba(34, 197, 94, 0.15)', text: '#22c55e', border: 'rgba(34, 197, 94, 0.4)' };
+    if (s.includes('crit') || s.includes('high')) return { bg: 'rgba(239, 68, 68, 0.15)', text: 'var(--c-red)', border: 'rgba(239, 68, 68, 0.4)' };
+    if (s.includes('med')) return { bg: 'rgba(245, 158, 11, 0.15)', text: 'var(--c-amber)', border: 'rgba(245, 158, 11, 0.4)' };
+    return { bg: 'rgba(34, 197, 94, 0.15)', text: 'var(--c-green)', border: 'rgba(34, 197, 94, 0.4)' };
   };
 
   const sevStyle = getSeverityStyle(analysis?.severity);
@@ -310,7 +310,7 @@ export default function AIAnalysisPanel() {
               fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s'
             }}
           >
-            <Sparkles size={14} /> Root Cause Analysis
+            <Sparkles size={14} /> Why It Failed
           </button>
           <button
             onClick={() => setActiveTab('chat')}
@@ -322,9 +322,9 @@ export default function AIAnalysisPanel() {
               fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s'
             }}
           >
-            <MessageSquare size={14} /> AI Debugger Chat
+            <MessageSquare size={14} /> AI Chat
             {messages.length > 1 && (
-              <span style={{ fontSize: '0.68rem', background: 'rgba(255,255,255,0.2)', padding: '0.05rem 0.35rem', borderRadius: '10px' }}>
+              <span style={{ fontSize: '0.68rem', background: 'rgba(14, 22, 38, 0.11)', padding: '0.05rem 0.35rem', borderRadius: '10px' }}>
                 {messages.length - 1}
               </span>
             )}
@@ -344,14 +344,14 @@ export default function AIAnalysisPanel() {
               fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer'
             }}
           >
-            <option value="auto">Auto (Online + Local)</option>
+            <option value="auto">Auto</option>
             <option value="online">Online (Groq)</option>
             <option value="local">Local (Ollama)</option>
           </select>
           <span style={{
             fontSize: '0.68rem', padding: '0.15rem 0.45rem', borderRadius: '10px',
             background: engineInfo.active_provider === 'groq' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(168, 85, 247, 0.15)',
-            color: engineInfo.active_provider === 'groq' ? '#22c55e' : '#a855f7',
+            color: engineInfo.active_provider === 'groq' ? 'var(--c-green)' : 'var(--c-violet)',
             border: `1px solid ${engineInfo.active_provider === 'groq' ? 'rgba(34,197,94,0.3)' : 'rgba(168,85,247,0.3)'}`,
             fontWeight: 600
           }}>
@@ -380,7 +380,7 @@ export default function AIAnalysisPanel() {
                   {analysis?.severity || 'Low'} Severity
                 </span>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                  Component: <strong style={{ color: 'var(--text-primary)' }}>{analysis?.affected_component || analysis?.affectedIP || 'System'}</strong>
+                  Part: <strong style={{ color: 'var(--text-primary)' }}>{analysis?.affected_component || analysis?.affectedIP || 'System'}</strong>
                 </span>
                 {analysis?.confidence && (
                   <span style={{ fontSize: '0.75rem', color: 'var(--accent-color)', fontWeight: 600 }}>
@@ -390,15 +390,15 @@ export default function AIAnalysisPanel() {
                 {isPinned && (
                   <span style={{
                     fontSize: '0.68rem', padding: '0.1rem 0.4rem', borderRadius: '4px',
-                    background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', fontWeight: 600,
+                    background: 'rgba(59, 130, 246, 0.15)', color: 'var(--c-blue)', fontWeight: 600,
                     border: '1px solid rgba(59, 130, 246, 0.3)'
                   }}>
-                    📌 Pinned
+                    Pinned
                   </span>
                 )}
               </div>
               <h3 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                {analysis?.detected_issue || analysis?.detectedIssue || "No active issues detected"}
+                {analysis?.detected_issue || analysis?.detectedIssue || "No problems found"}
               </h3>
             </div>
 
@@ -427,7 +427,7 @@ export default function AIAnalysisPanel() {
                 }}
                 title="Input custom log to diagnose"
               >
-                Custom Error
+                Paste Error
               </button>
               <button
                 onClick={() => {
@@ -446,7 +446,7 @@ export default function AIAnalysisPanel() {
                 }}
               >
                 <RefreshCw size={12} className={isAnalyzing ? 'spin' : ''} style={{ animation: isAnalyzing ? 'spin 1s linear infinite' : 'none' }} />
-                {isAnalyzing ? 'Analyzing...' : 'Re-Analyze'}
+                {isAnalyzing ? 'Analyzing...' : 'Check Again'}
               </button>
             </div>
           </div>
@@ -482,26 +482,26 @@ export default function AIAnalysisPanel() {
 
           {/* Root Cause Details */}
           <div style={{ padding: '0.65rem 0.75rem', background: 'var(--bg-secondary)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.3rem', color: '#f59e0b', fontSize: '0.8rem', fontWeight: 600 }}>
-              <Zap size={14} /> Root Cause Diagnosis
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.3rem', color: 'var(--c-amber)', fontSize: '0.8rem', fontWeight: 600 }}>
+              <Zap size={14} /> Cause
             </div>
             <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--text-primary)' }}>
-              {analysis?.root_cause || analysis?.rootCause || "Awaiting diagnosis."}
+              {analysis?.root_cause || analysis?.rootCause || "Waiting..."}
             </p>
           </div>
 
           {/* Actionable Remediation Steps */}
           {analysis?.actionable_steps && analysis.actionable_steps.length > 0 && (
             <div style={{ padding: '0.65rem 0.75rem', background: 'rgba(34, 197, 94, 0.06)', borderRadius: '6px', border: '1px solid rgba(34, 197, 94, 0.25)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.4rem', color: '#22c55e', fontSize: '0.8rem', fontWeight: 600 }}>
-                <Lightbulb size={14} /> Suggested Actionable Steps to Solve
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.4rem', color: 'var(--c-green)', fontSize: '0.8rem', fontWeight: 600 }}>
+                <Lightbulb size={14} /> How to fix it
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                 {analysis.actionable_steps.map((step, idx) => (
                   <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.4rem', fontSize: '0.8rem', color: 'var(--text-primary)', lineHeight: 1.4 }}>
                     <span style={{
                       minWidth: '18px', height: '18px', borderRadius: '50%',
-                      background: 'rgba(34, 197, 94, 0.2)', color: '#22c55e',
+                      background: 'rgba(34, 197, 94, 0.2)', color: 'var(--c-green)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: '0.68rem', fontWeight: 700, flexShrink: 0, marginTop: '2px'
                     }}>
@@ -517,24 +517,24 @@ export default function AIAnalysisPanel() {
           {/* Copyable Code / Command Remediation */}
           {analysis?.suggested_code_or_command && (
             <div style={{
-              background: '#090d16', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.1)',
+              background: 'var(--surface-sunk)', borderRadius: '6px', border: '1px solid rgba(14, 22, 38, 0.055)',
               overflow: 'hidden'
             }}>
               <div style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                padding: '0.35rem 0.65rem', background: '#111827', borderBottom: '1px solid rgba(255,255,255,0.06)',
+                padding: '0.35rem 0.65rem', background: 'var(--surface-sunk)', borderBottom: '1px solid rgba(14, 22, 38, 0.033)',
                 gap: '0.4rem', flexWrap: 'wrap'
               }}>
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.3rem', fontFamily: 'monospace' }}>
-                  <Code size={12} color="#3b82f6" /> Remediation Code / Command
+                <span style={{ fontSize: '0.72rem', color: 'var(--ink-3)', display: 'flex', alignItems: 'center', gap: '0.3rem', fontFamily: 'monospace' }}>
+                  <Code size={12} color="var(--c-blue)" /> Fix code
                 </span>
                 <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
                   <button
                     onClick={() => setShowDiffView(!showDiffView)}
                     style={{
-                      padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.15)',
+                      padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid rgba(14, 22, 38, 0.083)',
                       background: showDiffView ? 'rgba(59,130,246,0.22)' : 'transparent',
-                      color: '#cbd5e1', fontSize: '0.68rem', cursor: 'pointer'
+                      color: 'var(--ink-2)', fontSize: '0.68rem', cursor: 'pointer'
                     }}
                   >
                     {showDiffView ? 'Snippet View' : 'Side-by-Side Diff'}
@@ -546,7 +546,7 @@ export default function AIAnalysisPanel() {
                     style={{
                       display: 'flex', alignItems: 'center', gap: '0.25rem',
                       padding: '0.15rem 0.5rem', borderRadius: '4px', border: '1px solid rgba(34,197,94,0.45)',
-                      background: 'rgba(34,197,94,0.16)', color: '#4ade80',
+                      background: 'rgba(34,197,94,0.16)', color: 'var(--c-green)',
                       fontSize: '0.68rem', fontWeight: 600, cursor: 'pointer'
                     }}
                   >
@@ -556,9 +556,9 @@ export default function AIAnalysisPanel() {
                     onClick={() => handleCopyCode(analysis.suggested_code_or_command)}
                     style={{
                       display: 'flex', alignItems: 'center', gap: '0.25rem',
-                      padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.15)',
+                      padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid rgba(14, 22, 38, 0.083)',
                       background: copiedCode ? 'rgba(34,197,94,0.2)' : 'transparent',
-                      color: copiedCode ? '#4ade80' : '#cbd5e1',
+                      color: copiedCode ? 'var(--c-green)' : 'var(--ink-2)',
                       fontSize: '0.68rem', cursor: 'pointer'
                     }}
                   >
@@ -569,23 +569,23 @@ export default function AIAnalysisPanel() {
               </div>
               {showDiffView ? (
                 <div style={{ maxHeight: '220px', overflow: 'auto', fontFamily: 'monospace', fontSize: '0.72rem' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#111827', color: '#94a3b8', padding: '0.25rem 0.5rem', borderBottom: '1px solid #1e293b', fontWeight: 700 }}>
-                    <span>Original Firmware (IDE)</span>
-                    <span>Suggested Remediation</span>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: 'var(--surface-sunk)', color: 'var(--ink-3)', padding: '0.25rem 0.5rem', borderBottom: '1px solid var(--surface-2)', fontWeight: 700 }}>
+                    <span>Your code</span>
+                    <span>Suggested fix</span>
                   </div>
                   {getSideBySideRows(analysis.suggested_code_or_command).map((row) => (
-                    <div key={row.line} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+                    <div key={row.line} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: '1px solid rgba(14, 22, 38, 0.017)' }}>
                       <pre style={{
                         margin: 0, padding: '0.12rem 0.45rem', whiteSpace: 'pre-wrap',
                         background: row.changed ? 'rgba(239,68,68,0.12)' : 'transparent',
-                        color: row.changed ? '#fca5a5' : '#94a3b8'
+                        color: row.changed ? 'var(--c-red)' : 'var(--ink-3)'
                       }}>
                         {row.line}: {row.left}
                       </pre>
                       <pre style={{
                         margin: 0, padding: '0.12rem 0.45rem', whiteSpace: 'pre-wrap',
                         background: row.changed ? 'rgba(34,197,94,0.12)' : 'transparent',
-                        color: row.changed ? '#86efac' : '#cbd5e1'
+                        color: row.changed ? 'var(--c-green)' : 'var(--ink-2)'
                       }}>
                         {row.line}: {row.right}
                       </pre>
@@ -595,14 +595,14 @@ export default function AIAnalysisPanel() {
               ) : (
                 <pre style={{
                   margin: 0, padding: '0.65rem', fontSize: '0.78rem',
-                  color: '#38bdf8', fontFamily: 'monospace', overflowX: 'auto',
+                  color: 'var(--c-sky)', fontFamily: 'monospace', overflowX: 'auto',
                   lineHeight: 1.45
                 }}>
                   {analysis.suggested_code_or_command}
                 </pre>
               )}
               {closedLoopLogs.length > 0 && (
-                <div style={{ padding: '0.45rem 0.65rem', borderTop: '1px solid #1e293b', background: '#0b1120', fontSize: '0.7rem', fontFamily: 'monospace', color: '#93c5fd' }}>
+                <div style={{ padding: '0.45rem 0.65rem', borderTop: '1px solid var(--surface-2)', background: 'var(--surface-sunk)', fontSize: '0.7rem', fontFamily: 'monospace', color: 'var(--c-blue)' }}>
                   {closedLoopLogs.map((ln, idx) => <div key={idx}>{ln}</div>)}
                 </div>
               )}
@@ -626,7 +626,7 @@ export default function AIAnalysisPanel() {
                 color: 'var(--accent-color)', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer'
               }}
             >
-              Ask AI Chat about this <ArrowRight size={12} />
+              Ask AI <ArrowRight size={12} />
             </button>
           </div>
         </div>
@@ -717,7 +717,7 @@ export default function AIAnalysisPanel() {
             {isChatSending && (
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', color: 'var(--text-secondary)', fontSize: '0.78rem' }}>
                 <RefreshCw size={14} className="spin" style={{ animation: 'spin 1s linear infinite' }} />
-                <span>AI Assistant is analyzing and drafting solution...</span>
+                <span>AI is thinking...</span>
               </div>
             )}
             <div ref={chatBottomRef} />

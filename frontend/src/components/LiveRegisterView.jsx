@@ -73,18 +73,18 @@ export default function LiveRegisterView() {
 
   return (
     <div style={{
-      background: 'rgba(15, 23, 42, 0.95)',
-      border: '1px solid #334155',
+      background: 'rgba(255, 255, 255, 0.95)',
+      border: '1px solid var(--line-strong)',
       borderRadius: '12px',
       padding: '1.25rem',
-      color: '#f8fafc',
+      color: 'var(--ink)',
       fontFamily: 'Inter, system-ui, sans-serif'
     }}>
       {/* Header & Controls */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <div style={{
-            background: 'linear-gradient(135deg, #0284c7, #38bdf8)',
+            background: 'linear-gradient(135deg, var(--c-sky), var(--c-sky))',
             padding: '8px',
             borderRadius: '8px',
             display: 'flex',
@@ -95,19 +95,19 @@ export default function LiveRegisterView() {
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              Live CMSIS-SVD Register View
+              Chip Registers
               <span style={{
                 fontSize: '0.75rem',
                 padding: '2px 8px',
                 borderRadius: '10px',
-                background: targetConnected ? '#059669' : '#dc2626',
+                background: targetConnected ? 'var(--c-green-deep)' : 'var(--c-red-deep)',
                 color: '#fff'
               }}>
                 {targetConnected ? 'SWD LIVE' : 'DISCONNECTED'}
               </span>
             </h3>
-            <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-              Direct 32-bit peripheral register and bitfield state explorer on live silicon
+            <span style={{ fontSize: '0.8rem', color: 'var(--ink-3)' }}>
+              See your chip's register values live
             </span>
           </div>
         </div>
@@ -117,9 +117,9 @@ export default function LiveRegisterView() {
             value={selectedPeriph}
             onChange={(e) => setSelectedPeriph(e.target.value)}
             style={{
-              background: '#1e293b',
-              color: '#f8fafc',
-              border: '1px solid #475569',
+              background: 'var(--surface-2)',
+              color: 'var(--ink)',
+              border: '1px solid var(--ink-3)',
               borderRadius: '6px',
               padding: '0.4rem 0.8rem',
               fontSize: '0.875rem',
@@ -132,16 +132,16 @@ export default function LiveRegisterView() {
           </select>
 
           <div style={{ position: 'relative' }}>
-            <Search size={14} style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+            <Search size={14} style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-3)' }} />
             <input
               type="text"
               placeholder="Filter registers..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
-                background: '#1e293b',
-                color: '#f8fafc',
-                border: '1px solid #475569',
+                background: 'var(--surface-2)',
+                color: 'var(--ink)',
+                border: '1px solid var(--ink-3)',
                 borderRadius: '6px',
                 padding: '0.4rem 0.6rem 0.4rem 1.8rem',
                 fontSize: '0.85rem',
@@ -154,7 +154,7 @@ export default function LiveRegisterView() {
             onClick={fetchRegisters}
             disabled={loading}
             style={{
-              background: '#0284c7',
+              background: 'var(--c-sky)',
               color: '#fff',
               border: 'none',
               borderRadius: '6px',
@@ -167,10 +167,10 @@ export default function LiveRegisterView() {
             }}
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            <span>Read Registers</span>
+            <span>Read</span>
           </button>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', color: '#cbd5e1', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', color: 'var(--ink-2)', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={autoRefresh}
@@ -185,10 +185,10 @@ export default function LiveRegisterView() {
       {errorMsg && (
         <div style={{
           background: 'rgba(239, 68, 68, 0.15)',
-          border: '1px solid #ef4444',
+          border: '1px solid var(--c-red)',
           borderRadius: '8px',
           padding: '0.75rem',
-          color: '#fca5a5',
+          color: 'var(--c-red)',
           marginBottom: '1rem',
           fontSize: '0.875rem',
           display: 'flex',
@@ -209,21 +209,21 @@ export default function LiveRegisterView() {
         );
 
         return (
-          <div style={{ overflowX: 'auto', border: '1px solid #334155', borderRadius: '8px' }}>
+          <div style={{ overflowX: 'auto', border: '1px solid var(--line-strong)', borderRadius: '8px' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
               <thead>
-                <tr style={{ background: '#1e293b', borderBottom: '1px solid #334155', color: '#94a3b8' }}>
+                <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line-strong)', color: 'var(--ink-3)' }}>
                   <th style={{ padding: '0.75rem 1rem' }}>Register</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Physical Address</th>
+                  <th style={{ padding: '0.75rem 1rem' }}>Address</th>
                   <th style={{ padding: '0.75rem 1rem' }}>Hex Value</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Binary (31..0)</th>
-                  <th style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>Bitfields</th>
+                  <th style={{ padding: '0.75rem 1rem' }}>Bits</th>
+                  <th style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>Fields</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredRegisters.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b' }}>
+                    <td colSpan={5} style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--ink-3)' }}>
                       {loading ? 'Reading peripheral registers over SWD...' : `No registers found matching "${searchTerm || selectedPeriph}"`}
                     </td>
                   </tr>
@@ -233,28 +233,28 @@ export default function LiveRegisterView() {
                     return (
                       <React.Fragment key={r.name}>
                         <tr style={{
-                          borderBottom: '1px solid #1e293b',
-                          background: isExpanded ? 'rgba(30, 41, 59, 0.7)' : 'transparent',
+                          borderBottom: '1px solid var(--surface-2)',
+                          background: isExpanded ? 'rgba(255, 255, 255, 0.7)' : 'transparent',
                           transition: 'background 0.15s ease'
                         }}>
-                          <td style={{ padding: '0.65rem 1rem', fontWeight: 600, color: '#38bdf8' }}>
+                          <td style={{ padding: '0.65rem 1rem', fontWeight: 600, color: 'var(--c-sky)' }}>
                             {r.name}
                           </td>
-                          <td style={{ padding: '0.65rem 1rem', fontFamily: 'monospace', color: '#94a3b8' }}>
+                          <td style={{ padding: '0.65rem 1rem', fontFamily: 'monospace', color: 'var(--ink-3)' }}>
                             {r.address}
                           </td>
-                          <td style={{ padding: '0.65rem 1rem', fontFamily: 'monospace', color: '#4ade80', fontWeight: 600 }}>
+                          <td style={{ padding: '0.65rem 1rem', fontFamily: 'monospace', color: 'var(--c-green)', fontWeight: 600 }}>
                             {r.value}
                           </td>
-                          <td style={{ padding: '0.65rem 1rem', fontFamily: 'monospace', color: '#cbd5e1', letterSpacing: '1px', fontSize: '0.75rem' }}>
+                          <td style={{ padding: '0.65rem 1rem', fontFamily: 'monospace', color: 'var(--ink-2)', letterSpacing: '1px', fontSize: '0.75rem' }}>
                             {r.binary ? `${r.binary.slice(0, 8)} ${r.binary.slice(8, 16)} ${r.binary.slice(16, 24)} ${r.binary.slice(24, 32)}` : 'N/A'}
                           </td>
                           <td style={{ padding: '0.65rem 1rem', textAlign: 'center' }}>
                             <button
                               onClick={() => setExpandedReg(isExpanded ? null : r.name)}
                               style={{
-                                background: isExpanded ? '#334155' : 'rgba(56, 189, 248, 0.1)',
-                                color: '#38bdf8',
+                                background: isExpanded ? 'var(--line-strong)' : 'rgba(56, 189, 248, 0.1)',
+                                color: 'var(--c-sky)',
                                 border: '1px solid rgba(56, 189, 248, 0.3)',
                                 borderRadius: '4px',
                                 padding: '3px 8px',
@@ -267,37 +267,37 @@ export default function LiveRegisterView() {
                           </td>
                         </tr>
                         {isExpanded && (
-                          <tr style={{ background: '#090d16', borderBottom: '1px solid #334155' }}>
+                          <tr style={{ background: 'var(--surface-sunk)', borderBottom: '1px solid var(--line-strong)' }}>
                             <td colSpan={5} style={{ padding: '0.75rem 1.5rem' }}>
                               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.5rem' }}>
                                 {r.field_details && r.field_details.length > 0 ? (
                                   r.field_details.map((f) => (
                                     <div key={f.name} style={{
-                                      background: f.value > 0 ? 'rgba(34, 197, 94, 0.08)' : '#1e293b',
+                                      background: f.value > 0 ? 'rgba(34, 197, 94, 0.08)' : 'var(--surface-2)',
                                       padding: '8px 10px',
                                       borderRadius: '6px',
-                                      border: f.value > 0 ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid #334155'
+                                      border: f.value > 0 ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid var(--line-strong)'
                                     }}>
                                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                                        <span style={{ fontWeight: 600, color: f.value > 0 ? '#4ade80' : '#38bdf8' }}>{f.name}</span>
-                                        <span style={{ color: '#94a3b8' }}>[{f.bit_offset + f.bit_width - 1}:{f.bit_offset}]</span>
+                                        <span style={{ fontWeight: 600, color: f.value > 0 ? 'var(--c-green)' : 'var(--c-sky)' }}>{f.name}</span>
+                                        <span style={{ color: 'var(--ink-3)' }}>[{f.bit_offset + f.bit_width - 1}:{f.bit_offset}]</span>
                                       </div>
-                                      <div style={{ fontSize: '0.85rem', fontFamily: 'monospace', color: f.value > 0 ? '#4ade80' : '#94a3b8', marginTop: '2px', fontWeight: 600 }}>
+                                      <div style={{ fontSize: '0.85rem', fontFamily: 'monospace', color: f.value > 0 ? 'var(--c-green)' : 'var(--ink-3)', marginTop: '2px', fontWeight: 600 }}>
                                         {f.hex} ({f.value})
                                       </div>
                                       {f.description && (
-                                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px', lineHeight: 1.3 }}>
+                                        <div style={{ fontSize: '0.7rem', color: 'var(--ink-3)', marginTop: '4px', lineHeight: 1.3 }}>
                                           {f.description}
                                         </div>
                                       )}
                                       {f.enum_name && (
-                                        <div style={{ fontSize: '0.7rem', color: '#facc15', marginTop: '2px' }}>{f.enum_name}</div>
+                                        <div style={{ fontSize: '0.7rem', color: 'var(--c-amber)', marginTop: '2px' }}>{f.enum_name}</div>
                                       )}
                                     </div>
                                   ))
                                 ) : (
-                                  <div style={{ color: '#94a3b8', fontSize: '0.8rem' }}>
-                                    Value: <strong style={{ color: '#4ade80' }}>{r.value}</strong> | Binary: <code style={{ color: '#cbd5e1' }}>{r.binary}</code>
+                                  <div style={{ color: 'var(--ink-3)', fontSize: '0.8rem' }}>
+                                    Value: <strong style={{ color: 'var(--c-green)' }}>{r.value}</strong> | Binary: <code style={{ color: 'var(--ink-2)' }}>{r.binary}</code>
                                   </div>
                                 )}
                               </div>
@@ -315,7 +315,7 @@ export default function LiveRegisterView() {
       })()}
 
       {lastUpdated && (
-        <div style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: '#64748b', textAlign: 'right' }}>
+        <div style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--ink-3)', textAlign: 'right' }}>
           Last refreshed from hardware: {lastUpdated}
         </div>
       )}

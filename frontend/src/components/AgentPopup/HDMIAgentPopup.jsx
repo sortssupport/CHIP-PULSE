@@ -30,7 +30,7 @@ const PreviewBSP = (d) => (
 
   <div className="preview-list">
 
-    {d.files_parsed?.map(f => <div key={f} className="preview-file">📄 {f}</div>)}
+    {d.files_parsed?.map(f => <div key={f} className="preview-file">{f}</div>)}
 
     {d.summary && <div className="preview-summary">{d.summary}</div>}
 
@@ -192,7 +192,7 @@ const PreviewOutputAnalysis = (d) => (
 
   <div className="preview-list">
 
-    <div className="preview-summary">{d.passed ? '✓ Validated' : 'Rules evaluated'}</div>
+    <div className="preview-summary">{d.passed ? 'Validated' : 'Rules evaluated'}</div>
 
   </div>
 
@@ -204,7 +204,7 @@ const PreviewExpectedActual = (d) => (
 
   <div className="preview-list">
 
-    <div className="preview-summary">{d.matched ? '✓ Output matched' : 'Checking'}</div>
+    <div className="preview-summary">{d.matched ? 'Output matched' : 'Checking'}</div>
 
   </div>
 
@@ -276,7 +276,7 @@ const PreviewReport = (d) => (
 
   <div className="preview-list">
 
-    {d.ready ? <div className="preview-summary preview-ok">✓ Report ready</div> : <div className="preview-summary">Not started</div>}
+    {d.ready ? <div className="preview-summary preview-ok">Report ready</div> : <div className="preview-summary">Not started</div>}
 
   </div>
 
@@ -474,7 +474,7 @@ export default function HDMIAgentPopup({ onClose }) {
 
     { id: 'pass_fail', name: 'Pass/Fail Status', renderPreview: PreviewPassFail, renderFull: FullPassFail },
 
-    { id: 'root_cause', name: 'Root Cause Analysis', renderPreview: PreviewRootCause, renderFull: FullRootCause },
+    { id: 'root_cause', name: 'Why It Failed', renderPreview: PreviewRootCause, renderFull: FullRootCause },
 
     { id: 'summary', name: 'Validation Summary', renderPreview: PreviewSummary, renderFull: FullSummary },
 
@@ -578,7 +578,7 @@ export default function HDMIAgentPopup({ onClose }) {
 
             <ListChecks size={16} /> 
 
-            <span>Generated Test Cases</span>
+            <span>Tests</span>
 
             {testCases.length > 0 && <span className="popup-tab-badge">{testCases.length}</span>}
 
@@ -594,7 +594,7 @@ export default function HDMIAgentPopup({ onClose }) {
 
             <Layers size={16} /> 
 
-            <span>4-Stage Pipeline Flow & Diagnostics</span>
+            <span>Steps</span>
 
           </button>
 
@@ -638,19 +638,19 @@ export default function HDMIAgentPopup({ onClose }) {
 
           <div className="pipeline-flow">
 
-            <PipelineColumn title="Test Planning" color="#a855f7" substages={planningStages}
+            <PipelineColumn title="Test Planning" color="var(--c-violet)" substages={planningStages}
 
               stageState={socketState.planning || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Test Execution" color="#3b82f6" substages={executionStages}
+            <PipelineColumn title="Run Tests" color="var(--c-blue)" substages={executionStages}
 
               stageState={socketState.execution || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Test Evaluation" color="#22c55e" substages={evaluationStages}
+            <PipelineColumn title="Test Evaluation" color="var(--c-green)" substages={evaluationStages}
 
               stageState={socketState.evaluation || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Results & Validation" color="#ef4444" substages={resultsStages}
+            <PipelineColumn title="Results & Validation" color="var(--c-red)" substages={resultsStages}
 
               stageState={socketState.results || {}} onCardExpand={handleCardExpand} />
 

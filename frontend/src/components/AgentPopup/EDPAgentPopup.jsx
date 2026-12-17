@@ -30,7 +30,7 @@ const PreviewBSP = (d) => (
 
   <div className="preview-list">
 
-    {d.files_parsed?.map(f => <div key={f} className="preview-file">📄 {f}</div>)}
+    {d.files_parsed?.map(f => <div key={f} className="preview-file">{f}</div>)}
 
     {d.summary && <div className="preview-summary">{d.summary}</div>}
 
@@ -172,7 +172,7 @@ const PreviewMonitor = (d) => (
 
 
 
-const PreviewOutputAnalysis = (d) => <div className="preview-summary">{d.passed ? '✓ Validated' : 'Evaluating'}</div>;
+const PreviewOutputAnalysis = (d) => <div className="preview-summary">{d.passed ? 'Validated' : 'Evaluating'}</div>;
 
 const PreviewExpectedActual = (d) => <div className="preview-summary">Matched</div>;
 
@@ -186,7 +186,7 @@ const PreviewRootCause = (d) => <div className="preview-summary">No failures</di
 
 const PreviewSummary = (d) => <div className="preview-summary">Pass rate: 100%</div>;
 
-const PreviewReport = (d) => <div className="preview-summary">{d.ready ? '✓ Report ready' : 'Not started'}</div>;
+const PreviewReport = (d) => <div className="preview-summary">{d.ready ? 'Report ready' : 'Not started'}</div>;
 
 
 
@@ -380,7 +380,7 @@ export default function EDPAgentPopup({ onClose }) {
 
     { id: 'pass_fail', name: 'Pass/Fail Status', renderPreview: PreviewPassFail, renderFull: FullPassFail },
 
-    { id: 'root_cause', name: 'Root Cause Analysis', renderPreview: PreviewRootCause, renderFull: FullRootCause },
+    { id: 'root_cause', name: 'Why It Failed', renderPreview: PreviewRootCause, renderFull: FullRootCause },
 
     { id: 'summary', name: 'Validation Summary', renderPreview: PreviewSummary, renderFull: FullSummary },
 
@@ -484,7 +484,7 @@ export default function EDPAgentPopup({ onClose }) {
 
             <ListChecks size={16} /> 
 
-            <span>Generated Test Cases</span>
+            <span>Tests</span>
 
             {testCases.length > 0 && <span className="popup-tab-badge">{testCases.length}</span>}
 
@@ -500,7 +500,7 @@ export default function EDPAgentPopup({ onClose }) {
 
             <Layers size={16} /> 
 
-            <span>4-Stage Pipeline Flow & Diagnostics</span>
+            <span>Steps</span>
 
           </button>
 
@@ -544,19 +544,19 @@ export default function EDPAgentPopup({ onClose }) {
 
           <div className="pipeline-flow">
 
-            <PipelineColumn title="Test Planning" color="#a855f7" substages={planningStages}
+            <PipelineColumn title="Test Planning" color="var(--c-violet)" substages={planningStages}
 
               stageState={socketState.planning || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Test Execution" color="#3b82f6" substages={executionStages}
+            <PipelineColumn title="Run Tests" color="var(--c-blue)" substages={executionStages}
 
               stageState={socketState.execution || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Test Evaluation" color="#22c55e" substages={evaluationStages}
+            <PipelineColumn title="Test Evaluation" color="var(--c-green)" substages={evaluationStages}
 
               stageState={socketState.evaluation || {}} onCardExpand={handleCardExpand} />
 
-            <PipelineColumn title="Results & Validation" color="#ef4444" substages={resultsStages}
+            <PipelineColumn title="Results & Validation" color="var(--c-red)" substages={resultsStages}
 
               stageState={socketState.results || {}} onCardExpand={handleCardExpand} />
 

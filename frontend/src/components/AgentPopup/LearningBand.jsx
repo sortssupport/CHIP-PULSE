@@ -99,11 +99,11 @@ export default function LearningBand({ apiBase = 'http://127.0.0.1:8000/api/uart
             <Lightbulb size={20} color="var(--status-blocked)" />
           </div>
           <div>
-            <h4 style={{ fontWeight: 600, margin: 0 }}>Continuous Learning &amp; Improvement</h4>
+            <h4 style={{ fontWeight: 600, margin: 0 }}>Learning</h4>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
               {analyzedRuns > 0
                 ? `Mined ${analyzedRuns} persisted SQLite run(s) • ${activeCount} promoted rule(s) enforced`
-                : 'Mining SQLite test history for failure clusters and P95 latency regressions.'}
+                : 'Learns from your past test runs.'}
             </span>
           </div>
         </div>
@@ -114,14 +114,14 @@ export default function LearningBand({ apiBase = 'http://127.0.0.1:8000/api/uart
               ? `${sugCount} Learned Heuristic${sugCount === 1 ? '' : 's'} Available`
               : activeCount > 0
                 ? `${activeCount} Active SQLite Rule${activeCount === 1 ? '' : 's'}`
-                : 'No Pending Heuristics'}
+                : 'Nothing new'}
           </span>
           <button
             className="btn btn-secondary"
             onClick={handleOpenModal}
             style={{ padding: '0.25rem 0.75rem' }}
           >
-            Review &amp; Promote <ArrowUpRight size={16} />
+            Review <ArrowUpRight size={16} />
           </button>
         </div>
       </div>
@@ -130,7 +130,7 @@ export default function LearningBand({ apiBase = 'http://127.0.0.1:8000/api/uart
         <div style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(0,0,0,0.6)',
+          background: 'rgba(14, 22, 38, 0.27)',
           zIndex: 9999,
           display: 'flex',
           justifyContent: 'center',
@@ -146,11 +146,11 @@ export default function LearningBand({ apiBase = 'http://127.0.0.1:8000/api/uart
             maxHeight: '85vh',
             overflowY: 'auto',
             width: '100%',
-            boxShadow: '0 20px 25px -5px rgba(0,0,0,0.5)'
+            boxShadow: '0 20px 25px -5px rgba(14, 22, 38, 0.225)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <h3 style={{ margin: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Lightbulb size={18} color="#f59e0b" /> Live SQLite Heuristic Mining ({analyzedRuns} runs inspected)
+                <Lightbulb size={18} color="var(--c-amber)" /> Live SQLite Heuristic Mining ({analyzedRuns} runs inspected)
               </h3>
               <div style={{ display: 'flex', gap: '0.4rem' }}>
                 <button className="btn btn-secondary" style={{ padding: '0.2rem 0.5rem' }} onClick={fetchLearningState} title="Re-mine SQLite runs">
@@ -163,7 +163,7 @@ export default function LearningBand({ apiBase = 'http://127.0.0.1:8000/api/uart
             </div>
 
             {statusMsg && (
-              <div style={{ marginBottom: '0.75rem', padding: '0.5rem 0.75rem', borderRadius: '6px', background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.3)', color: '#4ade80', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div style={{ marginBottom: '0.75rem', padding: '0.5rem 0.75rem', borderRadius: '6px', background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.3)', color: 'var(--c-green)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <CheckCircle2 size={15} /> {statusMsg}
               </div>
             )}
@@ -177,14 +177,14 @@ export default function LearningBand({ apiBase = 'http://127.0.0.1:8000/api/uart
                 suggestions.map((sug) => (
                   <div key={sug.id} style={{ background: 'var(--bg-primary)', padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ fontWeight: 600, color: '#3b82f6' }}>{sug.name}</span>
-                      <span style={{ fontSize: '0.72rem', color: '#f59e0b', fontFamily: 'monospace' }}>
+                      <span style={{ fontWeight: 600, color: 'var(--c-blue)' }}>{sug.name}</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--c-amber)', fontFamily: 'monospace' }}>
                         {sug.evidence_count}x • {Math.round((sug.confidence || 0.85) * 100)}% conf
                       </span>
                     </div>
                     <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem' }}>{sug.description}</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.2rem' }}>
-                      <code style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Rule: {sug.pattern}</code>
+                      <code style={{ fontSize: '0.72rem', color: 'var(--ink-3)' }}>Rule: {sug.pattern}</code>
                       <button
                         className="btn btn-primary"
                         style={{ padding: '0.2rem 0.65rem', fontSize: '0.75rem' }}
@@ -200,7 +200,7 @@ export default function LearningBand({ apiBase = 'http://127.0.0.1:8000/api/uart
 
               {promotedRules.length > 0 && (
                 <div style={{ marginTop: '0.75rem' }}>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#10b981', marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--c-green)', marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                     <Shield size={14} /> Active Enforced SQLite Rules ({promotedRules.length})
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
@@ -212,7 +212,7 @@ export default function LearningBand({ apiBase = 'http://127.0.0.1:8000/api/uart
                         </div>
                         <button
                           className="btn btn-secondary"
-                          style={{ padding: '0.2rem 0.45rem', color: '#f87171' }}
+                          style={{ padding: '0.2rem 0.45rem', color: 'var(--c-red)' }}
                           onClick={() => handleDeleteRule(rule.id)}
                           title="Delete promoted rule"
                         >

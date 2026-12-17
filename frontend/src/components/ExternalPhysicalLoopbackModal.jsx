@@ -19,7 +19,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
       connected: false,
       status: 'NOT_CHECKED',
       guidance: 'Connect jumper wire between Pin PA2 (TX) and Pin PA3 (RX).',
-      measured_continuity: 'Pending ping...'
+      measured_continuity: 'Not tested'
     },
     {
       id: 'loop_spi',
@@ -29,7 +29,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
       connected: false,
       status: 'NOT_CHECKED',
       guidance: 'Connect jumper wire between Pin PA7 (MOSI) and Pin PA6 (MISO).',
-      measured_continuity: 'Pending ping...'
+      measured_continuity: 'Not tested'
     },
     {
       id: 'loop_dac_adc',
@@ -39,7 +39,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
       connected: false,
       status: 'NOT_CHECKED',
       guidance: 'Connect jumper wire between Pin PA4 (DAC Out) and Pin PA0 (ADC In).',
-      measured_continuity: 'Pending ping...'
+      measured_continuity: 'Not tested'
     },
     {
       id: 'loop_gpio',
@@ -49,7 +49,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
       connected: false,
       status: 'NOT_CHECKED',
       guidance: 'Connect jumper wire between Pin PB0 and Pin PB1.',
-      measured_continuity: 'Pending ping...'
+      measured_continuity: 'Not tested'
     },
     {
       id: 'loop_i2c',
@@ -134,12 +134,12 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
       });
       const data = await res.json();
       if (data.status === 'success') {
-        setPinmuxStatus(`✅ Switched to ${selectedPinmux}: ${data.raw_response}`);
+        setPinmuxStatus(`Switched to ${selectedPinmux}: ${data.raw_response}`);
       } else {
-        setPinmuxStatus(`❌ Failed: ${data.raw_response}`);
+        setPinmuxStatus(`Failed: ${data.raw_response}`);
       }
     } catch (err) {
-      setPinmuxStatus(`❌ Error: ${err.message}`);
+      setPinmuxStatus(`Error: ${err.message}`);
     }
   };
 
@@ -168,8 +168,8 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
       boxSizing: 'border-box'
     }}>
       <div style={{
-        background: '#0f172a',
-        border: '1px solid #0284c7',
+        background: 'var(--surface-sunk)',
+        border: '1px solid var(--c-sky)',
         borderRadius: '16px',
         width: '100%',
         maxWidth: '1150px',
@@ -178,20 +178,20 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
         flexDirection: 'column',
         boxShadow: '0 25px 60px -15px rgba(2, 132, 199, 0.4), 0 0 30px rgba(56, 189, 248, 0.2)',
         overflow: 'hidden',
-        color: '#f8fafc'
+        color: 'var(--ink)'
       }}>
         {/* Title Bar */}
         <div style={{
           padding: '1.25rem 1.5rem',
-          borderBottom: '1px solid #1e293b',
+          borderBottom: '1px solid var(--surface-2)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          background: 'linear-gradient(90deg, #0b1329 0%, #172554 100%)'
+          background: 'linear-gradient(90deg, var(--surface-2) 0%, var(--surface-sunk) 100%)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
             <div style={{
-              background: 'linear-gradient(135deg, #0284c7, #38bdf8)',
+              background: 'linear-gradient(135deg, var(--c-sky), var(--c-sky))',
               padding: '10px',
               borderRadius: '10px',
               display: 'flex',
@@ -204,21 +204,21 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                 <h2 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
-                  Upgrade Area 4: External Physical Wire & Board-Level Loopback Workbench
+                  Wire Check
                 </h2>
                 <span style={{
-                  background: '#059669',
+                  background: 'var(--c-green-deep)',
                   color: '#fff',
                   fontSize: '0.75rem',
                   fontWeight: 600,
                   padding: '2px 8px',
                   borderRadius: '12px'
                 }}>
-                  HARDWARE SILICON
+                  REAL BOARD
                 </span>
               </div>
-              <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-                Interactive Jumper Wiring Assistant • Live Contact Continuity Ping • Electrical Waveform Verification
+              <span style={{ fontSize: '0.85rem', color: 'var(--ink-3)' }}>
+                Check that your jumper wires are connected
               </span>
             </div>
           </div>
@@ -226,34 +226,34 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
           <button
             onClick={onClose}
             style={{
-              background: '#1e293b',
-              border: '1px solid #334155',
+              background: 'var(--surface-2)',
+              border: '1px solid var(--line-strong)',
               borderRadius: '8px',
               padding: '8px',
               cursor: 'pointer',
-              color: '#94a3b8',
+              color: 'var(--ink-3)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               transition: 'all 0.15s ease'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = '#dc2626'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.background = '#1e293b'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'var(--c-red-deep)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--ink-3)'; e.currentTarget.style.background = 'var(--surface-2)'; }}
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div style={{ display: 'flex', borderBottom: '1px solid #1e293b', background: '#0b1120', padding: '0 1.5rem' }}>
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--surface-2)', background: 'var(--surface-sunk)', padding: '0 1.5rem' }}>
           <button
             onClick={() => setActiveTab('workbench')}
             style={{
               padding: '0.85rem 1.25rem',
               background: 'transparent',
               border: 'none',
-              borderBottom: activeTab === 'workbench' ? '3px solid #38bdf8' : '3px solid transparent',
-              color: activeTab === 'workbench' ? '#38bdf8' : '#94a3b8',
+              borderBottom: activeTab === 'workbench' ? '3px solid var(--c-sky)' : '3px solid transparent',
+              color: activeTab === 'workbench' ? 'var(--c-sky)' : 'var(--ink-3)',
               fontWeight: 600,
               fontSize: '0.9rem',
               display: 'flex',
@@ -263,7 +263,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
             }}
           >
             <Cable size={16} />
-            <span>Physical Wire Workbench</span>
+            <span>Wires</span>
           </button>
 
           <button
@@ -272,8 +272,8 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
               padding: '0.85rem 1.25rem',
               background: 'transparent',
               border: 'none',
-              borderBottom: activeTab === 'scope' ? '3px solid #38bdf8' : '3px solid transparent',
-              color: activeTab === 'scope' ? '#38bdf8' : '#94a3b8',
+              borderBottom: activeTab === 'scope' ? '3px solid var(--c-sky)' : '3px solid transparent',
+              color: activeTab === 'scope' ? 'var(--c-sky)' : 'var(--ink-3)',
               fontWeight: 600,
               fontSize: '0.9rem',
               display: 'flex',
@@ -283,7 +283,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
             }}
           >
             <Activity size={16} />
-            <span>Hardware Waveform Scope (Area 3)</span>
+            <span>Signals</span>
           </button>
 
           <button
@@ -292,8 +292,8 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
               padding: '0.85rem 1.25rem',
               background: 'transparent',
               border: 'none',
-              borderBottom: activeTab === 'svd' ? '3px solid #38bdf8' : '3px solid transparent',
-              color: activeTab === 'svd' ? '#38bdf8' : '#94a3b8',
+              borderBottom: activeTab === 'svd' ? '3px solid var(--c-sky)' : '3px solid transparent',
+              color: activeTab === 'svd' ? 'var(--c-sky)' : 'var(--ink-3)',
               fontWeight: 600,
               fontSize: '0.9rem',
               display: 'flex',
@@ -303,7 +303,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
             }}
           >
             <Cpu size={16} />
-            <span>CMSIS-SVD Register Explorer (Area 3)</span>
+            <span>Registers</span>
           </button>
 
           <button
@@ -312,8 +312,8 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
               padding: '0.85rem 1.25rem',
               background: 'transparent',
               border: 'none',
-              borderBottom: activeTab === 'pinmux' ? '3px solid #38bdf8' : '3px solid transparent',
-              color: activeTab === 'pinmux' ? '#38bdf8' : '#94a3b8',
+              borderBottom: activeTab === 'pinmux' ? '3px solid var(--c-sky)' : '3px solid transparent',
+              color: activeTab === 'pinmux' ? 'var(--c-sky)' : 'var(--ink-3)',
               fontWeight: 600,
               fontSize: '0.9rem',
               display: 'flex',
@@ -323,20 +323,20 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
             }}
           >
             <Sliders size={16} />
-            <span>Dynamic Pinmux & AFIO (Area 2)</span>
+            <span>Pin Map</span>
           </button>
         </div>
 
         {/* Modal Body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '1.5rem', background: '#090d16' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '1.5rem', background: 'var(--surface-sunk)' }}>
           {activeTab === 'workbench' && (
             <div>
               {/* Pre-flight Ping Action Bar */}
               <div style={{
-                background: 'linear-gradient(90deg, #1e293b 0%, #0f172a 100%)',
+                background: 'linear-gradient(90deg, var(--surface-2) 0%, var(--surface-sunk) 100%)',
                 padding: '1rem 1.25rem',
                 borderRadius: '10px',
-                border: '1px solid #334155',
+                border: '1px solid var(--line-strong)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -345,11 +345,11 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                 marginBottom: '1.5rem'
               }}>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#f8fafc' }}>
-                    Pre-Flight Physical Wire Continuity Ping
+                  <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--ink)' }}>
+                    Wire Test
                   </h4>
-                  <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-                    Actively drives alternating pulses through transmitter pins to electrically verify wire presence
+                  <span style={{ fontSize: '0.8rem', color: 'var(--ink-3)' }}>
+                    Sends a signal on each wire to check it is connected
                   </span>
                 </div>
 
@@ -357,7 +357,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                   onClick={pingAllWires}
                   disabled={pingLoading}
                   style={{
-                    background: 'linear-gradient(135deg, #0284c7, #2563eb)',
+                    background: 'linear-gradient(135deg, var(--c-sky), var(--c-blue-deep))',
                     color: '#fff',
                     border: 'none',
                     borderRadius: '8px',
@@ -372,7 +372,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                   }}
                 >
                   <Zap size={16} className={pingLoading ? 'animate-spin' : ''} />
-                  <span>{pingLoading ? 'Pinging Hardware...' : '⚡ Ping All Wires (Real-Time)'}</span>
+                  <span>{pingLoading ? 'Pinging Hardware...' : 'Test All Wires'}</span>
                 </button>
               </div>
 
@@ -385,8 +385,8 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                     <div
                       key={loop.id}
                       style={{
-                        background: '#111827',
-                        border: isConn ? '1px solid #059669' : '1px solid #374151',
+                        background: 'var(--surface-sunk)',
+                        border: isConn ? '1px solid var(--c-green-deep)' : '1px solid var(--line-strong)',
                         borderRadius: '10px',
                         padding: '1.25rem',
                         display: 'flex',
@@ -399,10 +399,10 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                         {/* Loop Header */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
                           <div>
-                            <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#f8fafc' }}>
+                            <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--ink)' }}>
                               {loop.name}
                             </h4>
-                            <div style={{ fontSize: '0.85rem', color: '#38bdf8', fontFamily: 'monospace', marginTop: '2px' }}>
+                            <div style={{ fontSize: '0.85rem', color: 'var(--c-sky)', fontFamily: 'monospace', marginTop: '2px' }}>
                               {loop.pins}
                             </div>
                           </div>
@@ -412,23 +412,23 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                             fontSize: '0.7rem',
                             fontWeight: 700,
                             background: isConn ? 'rgba(5, 150, 105, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                            color: isConn ? '#34d399' : '#f87171',
-                            border: isConn ? '1px solid #059669' : '1px solid #ef4444'
+                            color: isConn ? 'var(--c-green)' : 'var(--c-red)',
+                            border: isConn ? '1px solid var(--c-green-deep)' : '1px solid var(--c-red)'
                           }}>
-                            {isConn ? 'WIRED' : 'OPEN / UNPLUGGED'}
+                            {isConn ? 'WIRED' : 'NOT CONNECTED'}
                           </span>
                         </div>
 
                         {/* Physical Guidance */}
-                        <p style={{ margin: '0 0 1rem 0', fontSize: '0.8rem', color: '#94a3b8', lineHeight: '1.4' }}>
+                        <p style={{ margin: '0 0 1rem 0', fontSize: '0.8rem', color: 'var(--ink-3)', lineHeight: '1.4' }}>
                           {loop.guidance}
                         </p>
 
                         {/* Electrical Details */}
-                        <div style={{ background: '#1e293b', padding: '8px 10px', borderRadius: '6px', fontSize: '0.75rem', marginBottom: '1rem' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8' }}>
+                        <div style={{ background: 'var(--surface-2)', padding: '8px 10px', borderRadius: '6px', fontSize: '0.75rem', marginBottom: '1rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ink-3)' }}>
                             <span>Measured State:</span>
-                            <strong style={{ color: isConn ? '#4ade80' : '#f87171' }}>{loop.measured_continuity}</strong>
+                            <strong style={{ color: isConn ? 'var(--c-green)' : 'var(--c-red)' }}>{loop.measured_continuity}</strong>
                           </div>
                         </div>
 
@@ -436,17 +436,17 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                         {res && (
                           <div style={{
                             background: res.passed ? 'rgba(5, 150, 105, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                            border: res.passed ? '1px solid #059669' : '1px solid #ef4444',
+                            border: res.passed ? '1px solid var(--c-green-deep)' : '1px solid var(--c-red)',
                             borderRadius: '6px',
                             padding: '8px 10px',
                             fontSize: '0.75rem',
                             marginBottom: '1rem'
                           }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', color: res.passed ? '#34d399' : '#f87171', fontWeight: 600 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: res.passed ? 'var(--c-green)' : 'var(--c-red)', fontWeight: 600 }}>
                               <span>Loopback Test: {res.passed ? 'PASSED' : 'FAILED'}</span>
                               <span>{res.voltage}</span>
                             </div>
-                            <div style={{ color: '#94a3b8', fontSize: '0.7rem', marginTop: '2px', fontFamily: 'monospace' }}>
+                            <div style={{ color: 'var(--ink-3)', fontSize: '0.7rem', marginTop: '2px', fontFamily: 'monospace' }}>
                               Latency: {res.latency}ms | Response: {res.raw}
                             </div>
                           </div>
@@ -458,9 +458,9 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                         onClick={() => runLoopbackTest(loop.id)}
                         disabled={runningLoop === loop.id}
                         style={{
-                          background: '#1e293b',
-                          color: '#f8fafc',
-                          border: '1px solid #475569',
+                          background: 'var(--surface-2)',
+                          color: 'var(--ink)',
+                          border: '1px solid var(--ink-3)',
                           borderRadius: '6px',
                           padding: '0.5rem',
                           fontSize: '0.8rem',
@@ -472,11 +472,11 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                           cursor: 'pointer',
                           transition: 'all 0.15s ease'
                         }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = '#0284c7'; e.currentTarget.style.borderColor = '#38bdf8'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = '#1e293b'; e.currentTarget.style.borderColor = '#475569'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--c-sky)'; e.currentTarget.style.borderColor = 'var(--c-sky)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--surface-2)'; e.currentTarget.style.borderColor = 'var(--ink-3)'; }}
                       >
                         <Play size={14} className={runningLoop === loop.id ? 'animate-spin' : ''} />
-                        <span>{runningLoop === loop.id ? 'Testing...' : 'Test Loopback Wire'}</span>
+                        <span>{runningLoop === loop.id ? 'Testing...' : 'Test Wire'}</span>
                       </button>
                     </div>
                   );
@@ -499,19 +499,19 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
 
           {activeTab === 'pinmux' && (
             <div style={{
-              background: '#0f172a',
-              border: '1px solid #334155',
+              background: 'var(--surface-sunk)',
+              border: '1px solid var(--line-strong)',
               borderRadius: '12px',
               padding: '1.5rem',
-              color: '#f8fafc'
+              color: 'var(--ink)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-                <Sliders size={20} color="#38bdf8" />
+                <Sliders size={20} color="var(--c-sky)" />
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>
                   Dynamic Multi-Instance & Pinmux Switching Workbench (Area 2)
                 </h3>
               </div>
-              <p style={{ fontSize: '0.875rem', color: '#94a3b8', marginBottom: '1.5rem' }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--ink-3)', marginBottom: '1.5rem' }}>
                 Select a target peripheral instance and AFIO pin remapping scheme. When switched, the platform executes an on-chip clock gate transition and writes to AFIO_MAPR register without resetting target firmware.
               </p>
 
@@ -520,9 +520,9 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                   value={selectedPinmux}
                   onChange={(e) => setSelectedPinmux(e.target.value)}
                   style={{
-                    background: '#1e293b',
-                    color: '#f8fafc',
-                    border: '1px solid #475569',
+                    background: 'var(--surface-2)',
+                    color: 'var(--ink)',
+                    border: '1px solid var(--ink-3)',
                     borderRadius: '8px',
                     padding: '0.6rem 1rem',
                     fontSize: '0.9rem',
@@ -551,7 +551,7 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                 <button
                   onClick={handlePinmuxSwitch}
                   style={{
-                    background: '#0284c7',
+                    background: 'var(--c-sky)',
                     color: '#fff',
                     border: 'none',
                     borderRadius: '8px',
@@ -562,19 +562,19 @@ export default function ExternalPhysicalLoopbackModal({ isOpen, onClose }) {
                     boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)'
                   }}
                 >
-                  ⚡ Apply Dynamic Pinmux
+                  Apply Dynamic Pinmux
                 </button>
               </div>
 
               {pinmuxStatus && (
                 <div style={{
-                  background: '#1e293b',
-                  border: '1px solid #334155',
+                  background: 'var(--surface-2)',
+                  border: '1px solid var(--line-strong)',
                   borderRadius: '8px',
                   padding: '1rem',
                   fontSize: '0.875rem',
                   fontFamily: 'monospace',
-                  color: '#38bdf8'
+                  color: 'var(--c-sky)'
                 }}>
                   {pinmuxStatus}
                 </div>

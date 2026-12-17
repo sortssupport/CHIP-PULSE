@@ -19,7 +19,7 @@ export default function OverviewDashboard() {
     };
   }, []);
 
-  if (!data) return <div className="panel">Loading overview...</div>;
+  if (!data) return <div className="panel">Loading...</div>;
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.75rem', height: '100%' }}>
@@ -38,7 +38,7 @@ export default function OverviewDashboard() {
           <CheckCircle size={16} color="var(--status-pass)" />
         </div>
         <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--status-pass)', margin: '0.2rem 0' }}>{data.passedTests}</span>
-        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>✓ Successful</div>
+        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>All good</div>
       </div>
 
       <div className="panel" style={{ padding: '0.75rem 1rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -47,17 +47,17 @@ export default function OverviewDashboard() {
           <XCircle size={16} color="var(--status-fail)" />
         </div>
         <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--status-fail)', margin: '0.2rem 0' }}>{data.failedTests}</span>
-        <div style={{ fontSize: '0.75rem', color: 'var(--status-fail)' }}>⚠️ Needs Review</div>
+        <div style={{ fontSize: '0.75rem', color: 'var(--status-fail)' }}>Needs a look</div>
       </div>
 
       <div className="panel" style={{ padding: '0.75rem 1rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-secondary)', fontSize: '0.78rem', fontWeight: 500 }}>
-          <span>Blocked Tests</span>
+          <span>Blocked</span>
           <AlertTriangle size={16} color="var(--status-blocked)" />
         </div>
         <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--status-blocked)', margin: '0.2rem 0' }}>{data.blockedTests}</span>
         <div style={{ fontSize: '0.75rem', color: data.blockedTests > 0 ? 'var(--status-blocked)' : 'var(--status-pass)' }}>
-          {data.blockedTests > 0 ? '⚠ Hardware / Link Unmet' : '✓ No Blocked Tests'}
+          {data.blockedTests > 0 ? 'Hardware / Link Unmet' : 'No Blocked Tests'}
         </div>
       </div>
     </div>

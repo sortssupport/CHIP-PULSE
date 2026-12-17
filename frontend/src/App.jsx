@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import SideNav from './components/SideNav';
 
@@ -10,7 +10,7 @@ import TestResultPanel from './components/TestResultPanel';
 
 import ReportsLogsPanel from './components/ReportsLogsPanel';
 
-import SystemInfoPanel from './components/SystemInfoPanel';
+import SettingsPanel from './components/SettingsPanel';
 
 import AgentsGrid from './components/AgentsGrid';
 
@@ -58,13 +58,17 @@ import LiveRegisterView from './components/LiveRegisterView';
 
 import HardwareWaveformScope from './components/HardwareWaveformScope';
 
-import { Moon, Sun, Cpu, Code2, Cable, Activity } from 'lucide-react';
+import { FileCode2, Cable } from 'lucide-react';
+
+import ChipPulseLogo from './components/brand/ChipPulseLogo';
+
+import WaveField from './components/brand/WaveField';
+
+import useChipPulseFx from './components/brand/useChipPulseFx';
 
 
 
 function App() {
-
-  const [theme, setTheme] = useState('dark');
 
   const [activeAgent, setActiveAgent] = useState(null);
 
@@ -72,15 +76,9 @@ function App() {
 
 
 
-  const toggleTheme = () => {
+  const dashRef = useRef(null);
 
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-
-    setTheme(newTheme);
-
-    document.documentElement.setAttribute('data-theme', newTheme);
-
-  };
+  useChipPulseFx(dashRef);
 
 
 
@@ -88,9 +86,11 @@ function App() {
 
     <div className="app-layout">
 
+      <WaveField />
+
       {/* Side Dashboard Navigation Bar */}
 
-      <SideNav theme={theme} onToggleTheme={toggleTheme} />
+      <SideNav />
 
 
 
@@ -98,84 +98,55 @@ function App() {
 
       <div className="main-dashboard-wrapper">
 
-        <div className="dashboard-container">
+        <div className="dashboard-container" ref={dashRef}>
 
-          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid var(--border-color)', gap: '1rem', flexWrap: 'wrap' }}>
+          <header className="cp-masthead">
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div className="cp-brand">
 
-              <Cpu size={32} color="var(--accent-color)" />
+              <ChipPulseLogo size={58} className="cp-brand-mark" />
 
-              <div>
+              <div className="cp-brand-text">
 
-                <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>MCU BSP/IP Validation Platform</h1>
+                <h1 className="cp-wordmark">CHIP<span className="cp-wordmark-pulse">PULSE</span></h1>
 
-                <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>AI-Powered Embedded Test Manager</span>
+                <span className="cp-tagline"><b>Chip Testing Platform</b> · Test your board with AI</span>
 
               </div>
 
             </div>
 
-
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <div className="cp-actions">
 
               <AIEngineSelector />
 
-              <button 
-                className="btn"
+              <button
+                className="btn btn-pulse"
                 onClick={() => setShowArea4Modal(true)}
                 title="Open Dedicated Window for Upgrade Area 4: External Physical Wire & Board-Level Loopback Workbench"
-                style={{
-                  background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
-                  color: '#ffffff',
-                  border: '1px solid #38bdf8',
-                  boxShadow: '0 0 16px rgba(56, 189, 248, 0.45)',
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.5rem 1.1rem',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontSize: '0.875rem'
-                }}
               >
-                <Cable size={18} color="#fff" />
-                <span>🔌 Physical Wire Workbench (Area 4)</span>
+                <Cable size={18} />
+                <span>Wire Check</span>
               </button>
 
-              <button 
-
+              <button
                 className="btn btn-primary"
-
                 onClick={() => {
-
                   const el = document.getElementById('section-ide');
-
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
-
                 }}
-
                 title="Open Embedded C/C++ & Python IDE"
-
               >
-
-                <Code2 size={18} />
-
-                <span>Embedded Studio IDE</span>
-
-              </button>
-
-              <button className="btn btn-secondary" onClick={toggleTheme}>
-
-                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-
-                {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-
+                <FileCode2 size={18} />
+                <span>Code Editor</span>
               </button>
 
             </div>
+
+            <svg className="cp-ecg" viewBox="0 0 1400 34" preserveAspectRatio="none" aria-hidden="true">
+              <path className="cp-ecg-base" d="M0 24 H420 L432 24 L440 10 L450 32 L462 2 L474 30 L484 20 L492 24 H1400" />
+              <path className="cp-ecg-run" d="M0 24 H420 L432 24 L440 10 L450 32 L462 2 L474 30 L484 20 L492 24 H1400" />
+            </svg>
 
           </header>
 
@@ -188,8 +159,6 @@ function App() {
             <OverviewDashboard />
 
             <ReportsLogsPanel />
-
-            <SystemInfoPanel />
 
           </div>
 
@@ -275,6 +244,13 @@ function App() {
 
           </div>
 
+          {/* Settings: board info and service status */}
+
+          <div id="section-settings" style={{ width: '100%', minWidth: 0, marginBottom: '1.5rem' }}>
+
+            <SettingsPanel />
+
+          </div>
 
         </div>
 

@@ -7,14 +7,14 @@ import { scanConnectedBoard, getIPInstances, getPinmuxSchedule, startAgentTest }
 const MULTI_INSTANCE_SLUGS = ['uart', 'spi', 'i2c', 'can', 'adc', 'dac', 'pwm', 'gpio'];
 
 const LOOPBACK_WIRING_GUIDE = [
-  { protocol: 'UART', color: '#38bdf8', jumper: 'PA9 (TX)  <--->  PA10 (RX)', note: 'USART1 cross/loopback or USB-TTL RX/TX swap; GND common' },
-  { protocol: 'SPI',  color: '#a855f7', jumper: 'PA7 (MOSI) <---> PA6 (MISO)', note: 'SPI1 full-duplex MISO/MOSI short; SCK=PA5, NSS=PA4' },
-  { protocol: 'I2C',  color: '#22c55e', jumper: 'PB6 (SCL), PB7 (SDA) + 4.7kΩ pull-ups', note: 'Requires real I2C slave / EEPROM ACK on bus (2.2k-4.7k pull-up to 3.3V)' },
-  { protocol: 'CAN',  color: '#f59e0b', jumper: 'PB8 (CAN_RX), PB9 (CAN_TX) via Transceiver', note: 'Loopback mode or 120Ω CANH-CANL terminated bus with TJA1050/SN65HVD230' },
-  { protocol: 'GPIO', color: '#ec4899', jumper: 'PC13 (LED Out), PA0 (Input/Trigger)', note: 'Connect digital test output pin to interrupt input pin if doing ext-loopback' },
-  { protocol: 'ADC/DAC', color: '#14b8a6', jumper: 'PA4 (DAC_OUT1) <---> PA0 (ADC_IN0)', note: 'Analog loopback verifies DAC linearity against 12-bit ADC readings' },
-  { protocol: 'PWM',  color: '#eab308', jumper: 'PA8 (TIM1_CH1) <---> PA1 (TIM2_CH2)', note: 'Feed PWM generator output into Input Capture timer channel' },
-  { protocol: 'SWD',  color: '#ef4444', jumper: 'PA13 (SWDIO), PA14 (SWCLK), NRST, GND', note: 'Reserved hardware debug lines — never overwrite AFIO_MAPR/GPIOA_CRH!' }
+  { protocol: 'UART', color: 'var(--c-sky)', jumper: 'PA9 (TX)  <--->  PA10 (RX)', note: 'USART1 cross/loopback or USB-TTL RX/TX swap; GND common' },
+  { protocol: 'SPI',  color: 'var(--c-violet)', jumper: 'PA7 (MOSI) <---> PA6 (MISO)', note: 'SPI1 full-duplex MISO/MOSI short; SCK=PA5, NSS=PA4' },
+  { protocol: 'I2C',  color: 'var(--c-green)', jumper: 'PB6 (SCL), PB7 (SDA) + 4.7kΩ pull-ups', note: 'Requires real I2C slave / EEPROM ACK on bus (2.2k-4.7k pull-up to 3.3V)' },
+  { protocol: 'CAN',  color: 'var(--c-amber)', jumper: 'PB8 (CAN_RX), PB9 (CAN_TX) via Transceiver', note: 'Loopback mode or 120Ω CANH-CANL terminated bus with TJA1050/SN65HVD230' },
+  { protocol: 'GPIO', color: 'var(--c-rose)', jumper: 'PC13 (LED Out), PA0 (Input/Trigger)', note: 'Connect digital test output pin to interrupt input pin if doing ext-loopback' },
+  { protocol: 'ADC/DAC', color: 'var(--c-teal)', jumper: 'PA4 (DAC_OUT1) <---> PA0 (ADC_IN0)', note: 'Analog loopback verifies DAC linearity against 12-bit ADC readings' },
+  { protocol: 'PWM',  color: 'var(--c-amber)', jumper: 'PA8 (TIM1_CH1) <---> PA1 (TIM2_CH2)', note: 'Feed PWM generator output into Input Capture timer channel' },
+  { protocol: 'SWD',  color: 'var(--c-red)', jumper: 'PA13 (SWDIO), PA14 (SWCLK), NRST, GND', note: 'Reserved hardware debug lines — never overwrite AFIO_MAPR/GPIOA_CRH!' }
 ];
 
 const LQFP48_LEFT = ['PB9', 'PB8', 'PB7', 'PB6', 'PB5', 'PB4', 'PB3', 'PA15', 'PA14', 'PA13', 'PA12', 'PA11'];
@@ -203,17 +203,17 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
   const pinBadgeColor = (pin) => {
     const entries = pinAssignments.get(pin) || [];
     const distinctAgents = new Set(entries.map((e) => e.agent));
-    if (distinctAgents.size > 1) return '#ef4444';
+    if (distinctAgents.size > 1) return 'var(--c-red)';
     if (entries.length === 1) {
       const ag = entries[0].agent.toUpperCase();
-      if (ag.includes('SWD')) return '#f59e0b';
-      if (ag.includes('UART')) return '#38bdf8';
-      if (ag.includes('SPI')) return '#a855f7';
-      if (ag.includes('I2C')) return '#22c55e';
+      if (ag.includes('SWD')) return 'var(--c-amber)';
+      if (ag.includes('UART')) return 'var(--c-sky)';
+      if (ag.includes('SPI')) return 'var(--c-violet)';
+      if (ag.includes('I2C')) return 'var(--c-green)';
       if (ag.includes('CAN')) return '#f97316';
-      return '#3b82f6';
+      return 'var(--c-blue)';
     }
-    return '#334155';
+    return 'var(--line-strong)';
   };
 
   const renderPinChip = (pin) => {
@@ -233,8 +233,8 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
           padding: '0.25rem 0.45rem',
           borderRadius: '4px',
           border: `1px solid ${isSelected ? '#ffffff' : color}`,
-          background: entries.length > 0 ? `${color}22` : '#0f172a',
-          color: entries.length > 0 ? '#f8fafc' : '#64748b',
+          background: entries.length > 0 ? `${color}22` : 'var(--surface-sunk)',
+          color: entries.length > 0 ? 'var(--ink)' : 'var(--ink-3)',
           fontSize: '0.7rem',
           fontFamily: 'monospace',
           fontWeight: entries.length > 0 ? 700 : 400,
@@ -248,7 +248,7 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
         title={entries.length > 0 ? entries.map((e) => `${e.agent}: ${e.signal}`).join(' | ') : `${pin}: Unassigned`}
       >
         <span>{pin}</span>
-        {isConflict && <AlertTriangle size={10} color="#ef4444" />}
+        {isConflict && <AlertTriangle size={10} color="var(--c-red)" />}
       </button>
     );
   };
@@ -261,7 +261,7 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
   return (
     <div
       style={{
-        position: 'fixed', inset: 0, background: 'rgba(2, 6, 23, 0.72)', zIndex: 1200,
+        position: 'fixed', inset: 0, background: 'rgba(255, 255, 255, 0.72)', zIndex: 1200,
         display: 'flex', justifyContent: 'flex-end', backdropFilter: 'blur(3px)'
       }}
       onClick={onClose}
@@ -269,23 +269,23 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: 'min(560px, 95vw)', height: '100%', background: '#0f172a',
-          borderLeft: '1px solid #334155', display: 'flex', flexDirection: 'column',
-          color: '#f8fafc', boxShadow: '-8px 0 30px rgba(0,0,0,0.5)'
+          width: 'min(560px, 95vw)', height: '100%', background: 'var(--surface-sunk)',
+          borderLeft: '1px solid var(--line-strong)', display: 'flex', flexDirection: 'column',
+          color: 'var(--ink)', boxShadow: '-8px 0 30px rgba(14, 22, 38, 0.225)'
         }}
       >
         {/* Header */}
         <div style={{
-          padding: '0.9rem 1.1rem', borderBottom: '1px solid #1e293b',
+          padding: '0.9rem 1.1rem', borderBottom: '1px solid var(--surface-2)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <ArrowRightLeft size={20} color="#38bdf8" />
+            <ArrowRightLeft size={20} color="var(--c-sky)" />
             <div>
               <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>
                 Hardware Loopback & Pinout Conflict Visualizer
               </h3>
-              <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--ink-3)' }}>
                 Live Probe Topology + Physical Jumper Mapping
               </span>
             </div>
@@ -296,8 +296,8 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
               disabled={scanning}
               style={{
                 display: 'flex', alignItems: 'center', gap: '0.3rem',
-                padding: '0.3rem 0.6rem', borderRadius: '6px', border: '1px solid #334155',
-                background: '#1e293b', color: '#e2e8f0', fontSize: '0.75rem', cursor: 'pointer'
+                padding: '0.3rem 0.6rem', borderRadius: '6px', border: '1px solid var(--line-strong)',
+                background: 'var(--surface-2)', color: 'var(--ink)', fontSize: '0.75rem', cursor: 'pointer'
               }}
             >
               <RefreshCw size={13} className={scanning ? 'spin' : ''} /> Scan
@@ -305,7 +305,7 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
             <button
               onClick={onClose}
               style={{
-                background: 'transparent', border: 'none', color: '#94a3b8',
+                background: 'transparent', border: 'none', color: 'var(--ink-3)',
                 cursor: 'pointer', padding: '0.25rem'
               }}
             >
@@ -318,24 +318,24 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
         <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {/* Live Hardware Identity Card */}
           <div style={{
-            background: '#161f33', border: `1px solid ${boardInfo?.connected ? '#22c55e66' : '#334155'}`,
+            background: 'var(--surface-2)', border: `1px solid ${boardInfo?.connected ? '#22c55e66' : 'var(--line-strong)'}`,
             borderRadius: '8px', padding: '0.75rem'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', fontWeight: 700 }}>
-                <Cpu size={15} color={boardInfo?.connected ? '#22c55e' : '#64748b'} />
+                <Cpu size={15} color={boardInfo?.connected ? 'var(--c-green)' : 'var(--ink-3)'} />
                 {boardInfo?.connected ? (boardInfo.boardName || boardInfo.targetMcu) : 'No Physical Target Detected'}
               </span>
               <span style={{
                 fontSize: '0.7rem', padding: '0.12rem 0.45rem', borderRadius: '10px', fontWeight: 600,
                 background: boardInfo?.connected ? 'rgba(34,197,94,0.15)' : 'rgba(100,116,139,0.2)',
-                color: boardInfo?.connected ? '#4ade80' : '#94a3b8'
+                color: boardInfo?.connected ? 'var(--c-green)' : 'var(--ink-3)'
               }}>
                 {boardInfo?.connected ? `${boardInfo.interface || 'SWD'} • ${boardInfo.comPort || 'Connected'}` : 'Disconnected'}
               </span>
             </div>
-            <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
-              MCU: <strong style={{ color: '#e2e8f0' }}>{boardInfo?.targetMcu || 'Not connected'}</strong>
+            <div style={{ fontSize: '0.74rem', color: 'var(--ink-3)' }}>
+              MCU: <strong style={{ color: 'var(--ink)' }}>{boardInfo?.targetMcu || 'Not connected'}</strong>
               {boardInfo?.serialNumber && <> • Serial: <code>{boardInfo.serialNumber}</code></>}
               {' '}• Active Mapped Agents: <strong>{boardInfo?.pinMap ? Object.keys(boardInfo.pinMap).length : 0}</strong>
             </div>
@@ -344,10 +344,10 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
           {/* Conflict Alert Banner */}
           {conflicts.length > 0 ? (
             <div style={{
-              background: 'rgba(239, 68, 68, 0.12)', border: '1px solid #ef4444',
+              background: 'rgba(239, 68, 68, 0.12)', border: '1px solid var(--c-red)',
               borderRadius: '8px', padding: '0.7rem'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#f87171', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.3rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--c-red)', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.3rem' }}>
                 <ShieldAlert size={15} /> Detected {conflicts.length} Pin Multiplexing Conflict(s)
               </div>
               {conflicts.map((c, idx) => (
@@ -360,7 +360,7 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
             <div style={{
               background: 'rgba(34, 197, 94, 0.08)', border: '1px solid rgba(34, 197, 94, 0.35)',
               borderRadius: '8px', padding: '0.55rem 0.75rem', display: 'flex', alignItems: 'center', gap: '0.45rem',
-              fontSize: '0.75rem', color: '#4ade80'
+              fontSize: '0.75rem', color: 'var(--c-green)'
             }}>
               <CheckCircle2 size={14} /> Zero pin conflicts detected in active target pin map (PA13/PA14 SWD protected).
             </div>
@@ -374,9 +374,9 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
                 onClick={() => setActiveProtocol(proto)}
                 style={{
                   padding: '0.2rem 0.55rem', borderRadius: '12px', fontSize: '0.7rem', fontWeight: 600,
-                  border: `1px solid ${activeProtocol === proto ? '#38bdf8' : '#334155'}`,
-                  background: activeProtocol === proto ? 'rgba(56,189,248,0.18)' : '#1e293b',
-                  color: activeProtocol === proto ? '#38bdf8' : '#94a3b8', cursor: 'pointer'
+                  border: `1px solid ${activeProtocol === proto ? 'var(--c-sky)' : 'var(--line-strong)'}`,
+                  background: activeProtocol === proto ? 'rgba(56,189,248,0.18)' : 'var(--surface-2)',
+                  color: activeProtocol === proto ? 'var(--c-sky)' : 'var(--ink-3)', cursor: 'pointer'
                 }}
               >
                 {proto}
@@ -385,13 +385,13 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
           </div>
 
           {/* Interactive LQFP MCU Pinout Visualizer */}
-          <div style={{ background: '#111827', border: '1px solid #1e293b', borderRadius: '8px', padding: '0.8rem' }}>
+          <div style={{ background: 'var(--surface-sunk)', border: '1px solid var(--surface-2)', borderRadius: '8px', padding: '0.8rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#e2e8f0' }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--ink)' }}>
                 Interactive Target Package Pinout (Click any pin)
               </span>
               {!boardInfo?.pinMap && (
-                <span style={{ fontSize: '0.68rem', color: '#f59e0b' }}>
+                <span style={{ fontSize: '0.68rem', color: 'var(--c-amber)' }}>
                   No live pinMap yet — showing SWD reservation
                 </span>
               )}
@@ -403,26 +403,26 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
               </div>
 
               <div style={{
-                background: '#0b1120', border: '2px solid #334155', borderRadius: '8px',
+                background: 'var(--surface-sunk)', border: '2px solid var(--line-strong)', borderRadius: '8px',
                 padding: '0.75rem', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '0.45rem'
               }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#38bdf8', fontFamily: 'monospace' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--c-sky)', fontFamily: 'monospace' }}>
                   {boardInfo?.targetMcu || 'TARGET MCU'}
                 </div>
-                <div style={{ fontSize: '0.68rem', color: '#94a3b8', borderTop: '1px solid #1e293b', paddingTop: '0.4rem' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--ink-3)', borderTop: '1px solid var(--surface-2)', paddingTop: '0.4rem' }}>
                   Selected Pin: <strong style={{ color: '#fff' }}>{selectedPin}</strong>
                 </div>
                 {selectedEntries.length > 0 ? (
                   selectedEntries.map((ent, idx) => (
                     <div key={idx} style={{
-                      fontSize: '0.68rem', background: '#1e293b', borderRadius: '4px', padding: '0.25rem 0.35rem', color: '#e2e8f0'
+                      fontSize: '0.68rem', background: 'var(--surface-2)', borderRadius: '4px', padding: '0.25rem 0.35rem', color: 'var(--ink)'
                     }}>
                       <strong>{ent.agent}</strong>
-                      <div style={{ color: '#94a3b8' }}>{ent.signal}</div>
+                      <div style={{ color: 'var(--ink-3)' }}>{ent.signal}</div>
                     </div>
                   ))
                 ) : (
-                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Unassigned GPIO / Available</div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--ink-3)' }}>Unassigned GPIO / Available</div>
                 )}
               </div>
 
@@ -439,53 +439,53 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
           {/* Physical Loopback Jumper Wiring Table */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', fontWeight: 700, marginBottom: '0.5rem' }}>
-              <Cable size={15} color="#38bdf8" /> Hardware Loopback Jumper & Bus Connections
+              <Cable size={15} color="var(--c-sky)" /> Hardware Loopback Jumper & Bus Connections
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
               {filteredGuide.map((item) => (
                 <div
                   key={item.protocol}
                   style={{
-                    background: '#161f33', border: '1px solid #1e293b',
+                    background: 'var(--surface-2)', border: '1px solid var(--surface-2)',
                     borderLeft: `3px solid ${item.color}`, borderRadius: '6px', padding: '0.55rem 0.7rem'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontWeight: 700, fontSize: '0.76rem', color: item.color }}>{item.protocol}</span>
-                    <code style={{ fontSize: '0.72rem', color: '#f8fafc', background: '#0b1120', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
+                    <code style={{ fontSize: '0.72rem', color: 'var(--ink)', background: 'var(--surface-sunk)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
                       {item.jumper}
                     </code>
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.25rem' }}>{item.note}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--ink-3)', marginTop: '0.25rem' }}>{item.note}</div>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Multi-Instance IP Selector & Graph-Colored Pinmux Phase Scheduler */}
-          <div style={{ background: '#111827', border: '1px solid #1e293b', borderRadius: '8px', padding: '0.8rem' }}>
+          <div style={{ background: 'var(--surface-sunk)', border: '1px solid var(--surface-2)', borderRadius: '8px', padding: '0.8rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem', gap: '0.4rem', flexWrap: 'wrap' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', fontWeight: 700, color: '#e2e8f0' }}>
-                <Layers size={15} color="#a855f7" /> Multi-Instance Selector & Pinmux Phase Scheduler
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink)' }}>
+                <Layers size={15} color="var(--c-violet)" /> Multi-Instance Selector & Pinmux Phase Scheduler
               </span>
               <button
                 onClick={computeSchedule}
                 disabled={scheduleLoading}
                 style={{
-                  padding: '0.22rem 0.55rem', borderRadius: '6px', border: '1px solid #334155',
-                  background: '#1e293b', color: '#e2e8f0', fontSize: '0.7rem', cursor: 'pointer'
+                  padding: '0.22rem 0.55rem', borderRadius: '6px', border: '1px solid var(--line-strong)',
+                  background: 'var(--surface-2)', color: 'var(--ink)', fontSize: '0.7rem', cursor: 'pointer'
                 }}
               >
                 {scheduleLoading ? 'Scheduling...' : 'Recompute Phases'}
               </button>
             </div>
 
-            <div style={{ fontSize: '0.71rem', color: '#94a3b8', marginBottom: '0.5rem' }}>
+            <div style={{ fontSize: '0.71rem', color: 'var(--ink-3)', marginBottom: '0.5rem' }}>
               Select multiple hardware IP instances (e.g. USART1/2/3, SPI1/2, I2C1/2). Selections persist for pipeline runs and resolve pin contention via CMD:DEINIT / CMD:MUX phases.
             </div>
 
             {runFeedback && (
-              <div style={{ fontSize: '0.72rem', color: '#38bdf8', marginBottom: '0.45rem', background: 'rgba(56,189,248,0.1)', padding: '0.35rem 0.5rem', borderRadius: '4px' }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--c-sky)', marginBottom: '0.45rem', background: 'rgba(56,189,248,0.1)', padding: '0.35rem 0.5rem', borderRadius: '4px' }}>
                 {runFeedback}
               </div>
             )}
@@ -495,8 +495,8 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
                 const instList = availableInstances[slug] || [];
                 const activeList = selectedInstances[slug] || [];
                 return (
-                  <div key={slug} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', background: '#161f33', padding: '0.4rem 0.55rem', borderRadius: '6px' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#cbd5e1', minWidth: '48px' }}>{slug.toUpperCase()}</span>
+                  <div key={slug} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', background: 'var(--surface-2)', padding: '0.4rem 0.55rem', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--ink-2)', minWidth: '48px' }}>{slug.toUpperCase()}</span>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', flex: 1 }}>
                       {instList.length > 0 ? instList.map((inst) => {
                         const checked = activeList.includes(inst);
@@ -506,16 +506,16 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
                             onClick={() => toggleInstance(slug, inst)}
                             style={{
                               padding: '0.15rem 0.45rem', borderRadius: '4px', fontSize: '0.68rem', fontFamily: 'monospace',
-                              border: `1px solid ${checked ? '#a855f7' : '#334155'}`,
-                              background: checked ? 'rgba(168,85,247,0.22)' : '#0f172a',
-                              color: checked ? '#e9d5ff' : '#94a3b8', cursor: 'pointer'
+                              border: `1px solid ${checked ? 'var(--c-violet)' : 'var(--line-strong)'}`,
+                              background: checked ? 'rgba(168,85,247,0.22)' : 'var(--surface-sunk)',
+                              color: checked ? '#e9d5ff' : 'var(--ink-3)', cursor: 'pointer'
                             }}
                           >
                             {inst}
                           </button>
                         );
                       }) : (
-                        <span style={{ fontSize: '0.68rem', color: '#64748b' }}>Agent backend offline</span>
+                        <span style={{ fontSize: '0.68rem', color: 'var(--ink-3)' }}>Agent backend offline</span>
                       )}
                     </div>
                     {instList.length > 0 && (
@@ -525,7 +525,7 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: '0.2rem',
                           padding: '0.18rem 0.45rem', borderRadius: '4px', border: '1px solid #22c55e66',
-                          background: 'rgba(34,197,94,0.12)', color: '#4ade80', fontSize: '0.68rem', cursor: 'pointer'
+                          background: 'rgba(34,197,94,0.12)', color: 'var(--c-green)', fontSize: '0.68rem', cursor: 'pointer'
                         }}
                       >
                         <Play size={10} /> Run
@@ -537,14 +537,14 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
             </div>
 
             {scheduleError && (
-              <div style={{ fontSize: '0.72rem', color: '#f87171', marginBottom: '0.4rem' }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--c-red)', marginBottom: '0.4rem' }}>
                 Pinmux scheduler unavailable: {scheduleError}
               </div>
             )}
 
             {scheduleReport && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                <div style={{ fontSize: '0.72rem', color: '#cbd5e1', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.3rem' }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--ink-2)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.3rem' }}>
                   <span>Graph-Colored Phases: <strong>{scheduleReport.total_phases}</strong></span>
                   <span>Targets: <strong>{scheduleReport.total_targets}</strong></span>
                   <span>Contested Pins: <strong>{scheduleReport.conflicts?.length || 0}</strong></span>
@@ -552,11 +552,11 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
 
                 {Array.isArray(scheduleReport.conflicts) && scheduleReport.conflicts.length > 0 && (
                   <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: '6px', padding: '0.45rem 0.6rem' }}>
-                    <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fbbf24', marginBottom: '0.2rem' }}>
+                    <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--c-amber)', marginBottom: '0.2rem' }}>
                       Shared-Pin Contention Isolated Automatically
                     </div>
                     {scheduleReport.conflicts.map((c, ci) => (
-                      <div key={ci} style={{ fontSize: '0.69rem', color: '#fde68a' }}>
+                      <div key={ci} style={{ fontSize: '0.69rem', color: 'var(--c-amber-deep)' }}>
                         <strong>{c.pin}</strong> shared by {Array.isArray(c.owners) ? c.owners.join(' / ') : ''}
                       </div>
                     ))}
@@ -564,15 +564,15 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
                 )}
 
                 {Array.isArray(scheduleReport.phases) && scheduleReport.phases.map((ph) => (
-                  <div key={ph.phase} style={{ background: '#0b1120', border: '1px solid #1e293b', borderRadius: '6px', padding: '0.5rem 0.6rem' }}>
+                  <div key={ph.phase} style={{ background: 'var(--surface-sunk)', border: '1px solid var(--surface-2)', borderRadius: '6px', padding: '0.5rem 0.6rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#38bdf8' }}>Phase {ph.phase}</span>
-                      <span style={{ fontSize: '0.68rem', fontFamily: 'monospace', color: '#94a3b8' }}>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--c-sky)' }}>Phase {ph.phase}</span>
+                      <span style={{ fontSize: '0.68rem', fontFamily: 'monospace', color: 'var(--ink-3)' }}>
                         {(ph.instances || []).join(', ')}
                       </span>
                     </div>
                     {Array.isArray(ph.deinit_before) && ph.deinit_before.length > 0 && (
-                      <div style={{ fontSize: '0.68rem', color: '#f87171', fontFamily: 'monospace', marginBottom: '0.2rem' }}>
+                      <div style={{ fontSize: '0.68rem', color: 'var(--c-red)', fontFamily: 'monospace', marginBottom: '0.2rem' }}>
                         Pre-phase De-init: {ph.deinit_before.map((d) => `${d.cmd} [${(d.shared_pins || []).join(',')}]`).join(' | ')}
                       </div>
                     )}
@@ -581,8 +581,8 @@ export default function LoopbackSlideDrawer({ isOpen, onClose }) {
                         <span
                           key={ai}
                           style={{
-                            fontSize: '0.66rem', fontFamily: 'monospace', background: '#161f33',
-                            border: '1px solid #334155', color: '#e2e8f0', borderRadius: '4px', padding: '0.12rem 0.35rem'
+                            fontSize: '0.66rem', fontFamily: 'monospace', background: 'var(--surface-2)',
+                            border: '1px solid var(--line-strong)', color: 'var(--ink)', borderRadius: '4px', padding: '0.12rem 0.35rem'
                           }}
                           title={Object.entries(act.pins || {}).map(([p, sig]) => `${p}=${sig}`).join(', ')}
                         >

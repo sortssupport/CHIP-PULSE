@@ -242,7 +242,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
 
   // Bottom Console Tabs: 'compiler' | 'memory' | 'flasher'
   const [bottomTab, setBottomTab] = useState("compiler");
-  const [consoleOutput, setConsoleOutput] = useState("Ready. Press 'Build & Compile' (F7 / Ctrl+B) or 'Dump to MCU' (Ctrl+D).");
+  const [consoleOutput, setConsoleOutput] = useState("Ready. Press 'Build' (F7 / Ctrl+B) or 'Load to Board' (Ctrl+D).");
   const [memoryStats, setMemoryStats] = useState(null);
   const [buildArtifacts, setBuildArtifacts] = useState({ hexPath: null, binPath: null, elfPath: null });
   const buildArtifactsRef = useRef({ hexPath: null, binPath: null, elfPath: null });
@@ -1117,8 +1117,8 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <h3 className="ide-heading">Embedded Studio IDE</h3>
-              <span className="ide-tag">Multi-File HAL & Firmware Studio</span>
+              <h3 className="ide-heading">Code Editor</h3>
+              <span className="ide-tag">Many files</span>
               {detectedBoard ? (
                 <span className="ide-board-live-badge" title="Hardware automatically identified over SWD debug probe">
                   <span className="live-dot" /> {detectedBoard.targetMcu || "Hardware Connected"} (SWD)
@@ -1135,7 +1135,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
               )}
             </div>
             <div className="ide-subheading">
-              C/C++ & Python Cross-Compiler • Direct Hardware Dumping • Real Toolchain (arm-none-eabi-gcc)
+              Write C or Python, build it, and load it onto your board
             </div>
           </div>
         </div>
@@ -1215,22 +1215,22 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
             disabled={isDebugBusy}
             title={packUploadStatus || "Import CMSIS .pack / .svd for any custom or proprietary MCU"}
           >
-            <Package size={14} color="#38bdf8" />
+            <Package size={14} color="var(--c-sky)" />
             <span>{packUploadStatus ? "Loaded Pack" : "+ Pack/SVD"}</span>
           </button>
 
           {/* Toolchain Grid Selector */}
           <div className="ide-select-wrapper" title="Multi-Architecture Toolchain Grid (ARM, RISC-V, Xtensa, AVR)">
-            <Hammer size={14} color="#c084fc" />
+            <Hammer size={14} color="var(--c-violet)" />
             <select
               className="ide-select"
               value={selectedToolchain}
               onChange={(e) => setSelectedToolchain(e.target.value)}
             >
-              <option value="auto">⚡ Toolchain: Auto-Select</option>
+              <option value="auto">Toolchain: Auto-Select</option>
               {Object.entries(toolchainGrid).map(([archKey, tc]) => (
                 <option key={archKey} value={archKey}>
-                  {tc.is_installed ? '🟢' : '⚪'} {archKey.toUpperCase()} ({tc.name})
+                  {tc.is_installed ? '' : '⚪'} {archKey.toUpperCase()} ({tc.name})
                 </option>
               ))}
               {!Object.keys(toolchainGrid).length && (
@@ -1360,8 +1360,8 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
             disabled={isPreflighting}
             title="Run Static Hardware Safety Audit (RCC Clock Gating, SWD Pin Lockout, Baud Math, volatile MMIO)"
           >
-            <ShieldCheck size={14} color="#22c55e" />
-            <span>{isPreflighting ? "Auditing..." : "Pre-Flight"}</span>
+            <ShieldCheck size={14} color="var(--c-green)" />
+            <span>{isPreflighting ? "Checking..." : "Safety Check"}</span>
           </button>
 
           {/* Run Python Button when in Python context */}
@@ -1371,7 +1371,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
               onClick={handleRunPython}
               title="Run Python script on Host CPython or MicroPython Raw REPL"
             >
-              <Play size={14} color="#38bdf8" />
+              <Play size={14} color="var(--c-sky)" />
               <span>Run Python</span>
             </button>
           )}
@@ -1384,7 +1384,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
             title="Cross-compile all C/C++ files and link into firmware.elf/hex (F7 or Ctrl+B)"
           >
             <Hammer size={15} className={isBuilding ? "spin" : ""} />
-            <span>{isBuilding ? "Building..." : "Build & Compile"}</span>
+            <span>{isBuilding ? "Building..." : "Build"}</span>
           </button>
 
           {/* Dump to MCU Button */}
@@ -1395,7 +1395,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
             title="Compile & Flash unified firmware directly into target MCU silicon (Ctrl+D)"
           >
             <Zap size={15} className={isDumping ? "spin" : ""} />
-            <span>{isDumping ? "Dumping..." : "Dump to MCU"}</span>
+            <span>{isDumping ? "Loading..." : "Load to Board"}</span>
           </button>
 
           {/* Fullscreen Toggle */}
@@ -1539,12 +1539,12 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                 Opt: <strong>{optimization}</strong>
               </span>
               {dirtyFiles.has(activeFile) ? (
-                <span className="ide-status-item" style={{ color: '#f59e0b' }}>
+                <span className="ide-status-item" style={{ color: 'var(--c-amber)' }}>
                   ● Unsaved edits (auto-saves or Ctrl+S)
                 </span>
               ) : (
-                <span className="ide-status-item" style={{ color: '#22c55e' }}>
-                  ✓ Clean / Saved
+                <span className="ide-status-item" style={{ color: 'var(--c-green)' }}>
+                  Clean / Saved
                 </span>
               )}
             </div>
@@ -1566,14 +1566,14 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                 onClick={() => setAiTab('resolver')}
               >
                 <Sparkles size={14} />
-                <span>AI Error Resolver</span>
+                <span>AI Fix</span>
               </button>
               <button
                 className={`ide-ai-tab ${aiTab === 'optimizer' ? 'active' : ''}`}
                 onClick={() => setAiTab('optimizer')}
               >
                 <Zap size={14} />
-                <span>AI Code Optimizer</span>
+                <span>AI Improve</span>
               </button>
             </div>
 
@@ -1590,7 +1590,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                     disabled={isAiLoading}
                   >
                     <Sparkles size={15} className={isAiLoading ? "spin" : ""} />
-                    <span>{isAiLoading ? "Analyzing Defects..." : `Analyze & Fix ${activeFile}`}</span>
+                    <span>{isAiLoading ? "Checking..." : `Fix ${activeFile}`}</span>
                   </button>
 
                   {aiSummary && (
@@ -1614,7 +1614,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                             {issue.line && <span className="ide-issue-line">Line {issue.line}</span>}
                           </div>
                           {(issue.error_stage || issue.classification || issue.category) && (
-                            <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '0.25rem' }}>
+                            <div style={{ fontSize: '0.7rem', color: 'var(--ink-3)', marginBottom: '0.25rem' }}>
                               {[issue.category, issue.error_stage ? `Stage: ${issue.error_stage}` : null, issue.classification].filter(Boolean).join(' • ')}
                             </div>
                           )}
@@ -1630,7 +1630,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                   {aiFixedCode && aiFixedCode.trim() !== (files[activeFile] || "").trim() && (
                     <div className="ide-ai-patch-box">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span className="ide-patch-title">✓ Corrected Code Ready to Apply:</span>
+                        <span className="ide-patch-title">Corrected Code Ready to Apply:</span>
                         <button className="btn btn-primary ide-btn-sm" onClick={handleApplyAIFix}>
                           Apply 1-Click Patch
                         </button>
@@ -1681,7 +1681,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                       {optImprovements.map((imp, idx) => (
                         <div key={idx} className="ide-ai-issue-card severity-info">
                           <div className="ide-ai-issue-title">
-                            <CheckCircle2 size={14} color="#22c55e" />
+                            <CheckCircle2 size={14} color="var(--c-green)" />
                             <span>{imp.technique}</span>
                             <span className="ide-issue-gain">{imp.impact}</span>
                           </div>
@@ -1694,7 +1694,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                   {aiOptimizedCode && (
                     <div className="ide-ai-patch-box">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span className="ide-patch-title">✓ Optimized Code Ready:</span>
+                        <span className="ide-patch-title">Optimized Code Ready:</span>
                         <button className="btn btn-primary ide-btn-sm" onClick={handleApplyAIOptimization}>
                           Apply & Compile
                         </button>
@@ -1729,14 +1729,14 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
             onClick={() => setBottomTab('flasher')}
           >
             <Zap size={14} />
-            <span>Dumping & Flash Logs</span>
+            <span>Load Log</span>
           </button>
           <button
             className={`ide-dock-tab ${bottomTab === 'memory' ? 'active' : ''}`}
             onClick={() => setBottomTab('memory')}
           >
             <HardDrive size={14} />
-            <span>Section Footprint</span>
+            <span>Memory Use</span>
           </button>
           <button
             className={`ide-dock-tab ${bottomTab === 'debug' ? 'active' : ''}`}
@@ -1746,14 +1746,14 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
             }}
           >
             <Bug size={14} />
-            <span>SWD Debugger & RTT</span>
+            <span>Debugger</span>
           </button>
           <button
             className={`ide-dock-tab ${bottomTab === 'waveform' ? 'active' : ''}`}
             onClick={() => setBottomTab('waveform')}
           >
             <Activity size={14} />
-            <span>Telemetry Waveform</span>
+            <span>Live Graph</span>
           </button>
         </div>
 
@@ -1764,7 +1764,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
               {preflightReport && Array.isArray(preflightReport.checks) && preflightReport.checks.length > 0 && (
                 <div className={`ide-preflight-banner ${preflightReport.critical > 0 ? 'has-critical' : ''}`}>
                   <div className="ide-diagnostics-header">
-                    <ShieldCheck size={15} color={preflightReport.critical > 0 ? "#f59e0b" : "#22c55e"} />
+                    <ShieldCheck size={15} color={preflightReport.critical > 0 ? "var(--c-amber)" : "var(--c-green)"} />
                     <strong>
                       Pre-Flight Safety Audit ({preflightReport.target_mcu} @ {preflightReport.clock_assumed_mhz || '?'} MHz) —
                       {' '}{preflightReport.critical || 0} Critical, {preflightReport.warnings || 0} Warning(s)
@@ -1791,7 +1791,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                 <div className="ide-diagnostics-banner">
                   <div className="ide-diagnostics-header" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <AlertCircle size={15} color="#ef4444" />
+                      <AlertCircle size={15} color="var(--c-red)" />
                       <strong>Detected {diagnosticsList.length} Compiler Error(s) — Click any error to jump to line:</strong>
                     </div>
                     <button
@@ -1952,7 +1952,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                 </>
               ) : (
                 <div style={{ color: 'var(--text-secondary)', padding: '1rem' }}>
-                  No compilation stats available. Click "Build & Compile" to generate real ELF section footprint.
+                  No compilation stats available. Press "Build" to see how much memory the code uses.
                 </div>
               )}
             </div>
@@ -1991,7 +1991,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                     <RotateCcw size={13} /> Reset & Halt
                   </button>
                   <button className="btn btn-secondary ide-btn-sm" onClick={handleInspectFault} disabled={isDebugBusy} title="Inspect CFSR/HFSR/BFAR + Stack Frame + ELF addr2line">
-                    <AlertTriangle size={13} color="#f59e0b" /> Decode Fault (addr2line)
+                    <AlertTriangle size={13} color="var(--c-amber)" /> Decode Fault (addr2line)
                   </button>
                   <input
                     type="file"
@@ -2014,8 +2014,8 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
               {faultReport && (
                 <div className={faultReport.fault_detected ? "ide-fault-banner" : "ide-debug-card"}>
                   <div className="ide-debug-card-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' }}>
-                    <span style={{ color: faultReport.fault_detected ? '#fca5a5' : undefined }}>
-                      {faultReport.fault_detected ? '⚠ AUTOMATIC HARDFAULT CRASH DETECTED' : 'Cortex-M Fault Registers — Healthy (No Active Fault)'}
+                    <span style={{ color: faultReport.fault_detected ? 'var(--c-red)' : undefined }}>
+                      {faultReport.fault_detected ? 'AUTOMATIC HARDFAULT CRASH DETECTED' : 'Cortex-M Fault Registers — Healthy (No Active Fault)'}
                       {' '}(CFSR: {faultReport.cfsr || 'N/A'}, HFSR: {faultReport.hfsr || 'N/A'}, VECTACTIVE: {faultReport.vectactive ?? 0})
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
@@ -2054,7 +2054,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                     </div>
                   </div>
                   {faultReport.fault_summary && (
-                    <div className="ide-mem-sub" style={{ color: faultReport.fault_detected ? '#fecaca' : '#94a3b8', marginBottom: '0.35rem' }}>
+                    <div className="ide-mem-sub" style={{ color: faultReport.fault_detected ? '#fecaca' : 'var(--ink-3)', marginBottom: '0.35rem' }}>
                       {faultReport.fault_summary}
                       {faultReport.mmfar ? ` | MMFAR=${faultReport.mmfar}` : ''}
                       {faultReport.bfar ? ` | BFAR=${faultReport.bfar}` : ''}
@@ -2150,7 +2150,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                       value={regWriteVal}
                       onChange={(e) => setRegWriteVal(e.target.value)}
                     />
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.68rem', color: '#94a3b8' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.68rem', color: 'var(--ink-3)' }}>
                       <input type="checkbox" checked={regVerifyReadback} onChange={(e) => setRegVerifyReadback(e.target.checked)} />
                       Verify
                     </label>
@@ -2160,7 +2160,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                   </form>
 
                   {regWriteResult && (
-                    <div className="ide-mem-sub" style={{ marginBottom: '0.35rem', color: regWriteResult.verified ? '#4ade80' : '#f59e0b' }}>
+                    <div className="ide-mem-sub" style={{ marginBottom: '0.35rem', color: regWriteResult.verified ? 'var(--c-green)' : 'var(--c-amber)' }}>
                       {regWriteResult.address}: {regWriteResult.previous_value} → {regWriteResult.readback_value} ({regWriteResult.verified ? 'Readback Verified' : 'Readback Mismatch'})
                     </div>
                   )}
@@ -2183,13 +2183,13 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                               >
                                 <td className="mono">
                                   {r.name}
-                                  {r.access && <span style={{ fontSize: '0.62rem', color: '#64748b', marginLeft: '0.3rem' }}>({r.access})</span>}
+                                  {r.access && <span style={{ fontSize: '0.62rem', color: 'var(--ink-3)', marginLeft: '0.3rem' }}>({r.access})</span>}
                                 </td>
                                 <td className="mono">{r.address}</td>
                                 <td className="mono">
                                   {r.value || r.error || '-'}
                                   {hasFields && (
-                                    <span style={{ fontSize: '0.64rem', color: '#38bdf8', marginLeft: '0.35rem' }}>
+                                    <span style={{ fontSize: '0.64rem', color: 'var(--c-sky)', marginLeft: '0.35rem' }}>
                                       [{r.field_details.length} fields {isExpanded ? '▾' : '▸'}]
                                     </span>
                                   )}
@@ -2212,7 +2212,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                               </tr>
                               {hasFields && isExpanded && (
                                 <tr>
-                                  <td colSpan={4} style={{ background: '#0b1018' }}>
+                                  <td colSpan={4} style={{ background: 'var(--surface-sunk)' }}>
                                     <div className="ide-field-chip-list">
                                       {r.field_details.map((f, fi) => (
                                         <span
@@ -2322,13 +2322,13 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
 
           {bottomTab === 'waveform' && (() => {
             const ANALOG_SERIES = [
-              { key: 'voltage_mv', name: 'Voltage (mV)', color: '#f59e0b' },
-              { key: 'adc_raw', name: 'ADC Raw', color: '#22d3ee' },
-              { key: 'dac_mv', name: 'DAC (mV)', color: '#f472b6' },
+              { key: 'voltage_mv', name: 'Voltage (mV)', color: 'var(--c-amber)' },
+              { key: 'adc_raw', name: 'ADC Raw', color: 'var(--c-teal)' },
+              { key: 'dac_mv', name: 'DAC (mV)', color: 'var(--c-rose)' },
               { key: 'freq_hz', name: 'Freq (Hz)', color: '#a3e635' },
               { key: 'duty_pct', name: 'Duty (%)', color: '#fb923c' },
-              { key: 'temp_c', name: 'Temp (C)', color: '#f87171' },
-              { key: 'elapsed_us', name: 'Elapsed (us)', color: '#c084fc' }
+              { key: 'temp_c', name: 'Temp (C)', color: 'var(--c-red)' },
+              { key: 'elapsed_us', name: 'Elapsed (us)', color: 'var(--c-violet)' }
             ];
             const presentAnalogKeys = ANALOG_SERIES.filter(s =>
               waveformSamples.some(row => row && row[s.key] !== undefined && row[s.key] !== null)
@@ -2341,7 +2341,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
               return vals.length > 1 && vals.some(v => v !== vals[0]);
             });
             const activeChannels = (togglingChannels.length > 0 ? togglingChannels : allChannels).slice(0, 8);
-            const CHANNEL_COLORS = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#eab308'];
+            const CHANNEL_COLORS = ['var(--c-sky)', 'var(--c-green)', 'var(--c-amber)', 'var(--c-violet)', 'var(--c-rose)', 'var(--c-teal)', '#f97316', 'var(--c-amber)'];
             const logicChartData = rawSamples.map((s) => {
               const pt = {
                 t_us: s.t_us,
@@ -2382,7 +2382,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                       className={`btn btn-secondary ide-btn-sm ${waveformPolling ? 'active-ai-toggle' : ''}`}
                       onClick={() => setWaveformPolling(!waveformPolling)}
                     >
-                      <Radio size={13} color={waveformPolling ? '#22c55e' : undefined} />
+                      <Radio size={13} color={waveformPolling ? 'var(--c-green)' : undefined} />
                       <span>{waveformPolling ? 'Live Poll (2s)' : 'Start Live Poll'}</span>
                     </button>
                   </div>
@@ -2397,15 +2397,15 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                       <div className="ide-debug-card-title">Bus Latency & Throughput (RTT ms / TX / RX Bytes)</div>
                       <ResponsiveContainer width="100%" height={165}>
                         <LineChart data={waveformSamples} margin={{ top: 4, right: 16, left: 0, bottom: 2 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#30363d" />
-                          <XAxis dataKey="test_id" stroke="#8b949e" tick={{ fontSize: 10 }} />
-                          <YAxis yAxisId="left" stroke="#38bdf8" tick={{ fontSize: 10 }} />
-                          <YAxis yAxisId="right" orientation="right" stroke="#22c55e" tick={{ fontSize: 10 }} />
-                          <Tooltip contentStyle={{ backgroundColor: '#161b22', borderColor: '#30363d', fontSize: '0.72rem' }} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--line-strong)" />
+                          <XAxis dataKey="test_id" stroke="var(--ink-3)" tick={{ fontSize: 10 }} />
+                          <YAxis yAxisId="left" stroke="var(--c-sky)" tick={{ fontSize: 10 }} />
+                          <YAxis yAxisId="right" orientation="right" stroke="var(--c-green)" tick={{ fontSize: 10 }} />
+                          <Tooltip contentStyle={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--line-strong)', fontSize: '0.72rem' }} />
                           <Legend wrapperStyle={{ fontSize: '0.7rem' }} />
-                          <Line yAxisId="left" type="monotone" dataKey="rtt_ms" name="RTT (ms)" stroke="#38bdf8" strokeWidth={2} dot={{ r: 2 }} />
-                          <Line yAxisId="right" type="monotone" dataKey="tx_bytes" name="TX B" stroke="#22c55e" strokeWidth={1.5} dot={false} />
-                          <Line yAxisId="right" type="monotone" dataKey="rx_bytes" name="RX B" stroke="#a855f7" strokeWidth={1.5} dot={false} />
+                          <Line yAxisId="left" type="monotone" dataKey="rtt_ms" name="RTT (ms)" stroke="var(--c-sky)" strokeWidth={2} dot={{ r: 2 }} />
+                          <Line yAxisId="right" type="monotone" dataKey="tx_bytes" name="TX B" stroke="var(--c-green)" strokeWidth={1.5} dot={false} />
+                          <Line yAxisId="right" type="monotone" dataKey="rx_bytes" name="RX B" stroke="var(--c-violet)" strokeWidth={1.5} dot={false} />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
@@ -2415,10 +2415,10 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                         <div className="ide-debug-card-title">Analog / Signal Hardware Telemetry</div>
                         <ResponsiveContainer width="100%" height={165}>
                           <LineChart data={waveformSamples} margin={{ top: 4, right: 16, left: 0, bottom: 2 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#30363d" />
-                            <XAxis dataKey="test_id" stroke="#8b949e" tick={{ fontSize: 10 }} />
-                            <YAxis stroke="#f59e0b" tick={{ fontSize: 10 }} />
-                            <Tooltip contentStyle={{ backgroundColor: '#161b22', borderColor: '#30363d', fontSize: '0.72rem' }} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--line-strong)" />
+                            <XAxis dataKey="test_id" stroke="var(--ink-3)" tick={{ fontSize: 10 }} />
+                            <YAxis stroke="var(--c-amber)" tick={{ fontSize: 10 }} />
+                            <Tooltip contentStyle={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--line-strong)', fontSize: '0.72rem' }} />
                             <Legend wrapperStyle={{ fontSize: '0.7rem' }} />
                             {presentAnalogKeys.map((s) => (
                               <Line key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={s.color} strokeWidth={2} dot={{ r: 2 }} connectNulls />
@@ -2499,7 +2499,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                         className={`btn btn-secondary ide-btn-sm ${logicPolling ? 'active-ai-toggle' : ''}`}
                         onClick={() => setLogicPolling(!logicPolling)}
                       >
-                        <Radio size={13} color={logicPolling ? '#22c55e' : undefined} />
+                        <Radio size={13} color={logicPolling ? 'var(--c-green)' : undefined} />
                         <span>{logicPolling ? 'Live Scope' : 'Auto Scope'}</span>
                       </button>
                     </div>
@@ -2518,8 +2518,8 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                       <div style={{ width: '100%', height: Math.max(160, activeChannels.length * 28 + 30) }}>
                         <ResponsiveContainer width="100%" height="100%">
                           <LineChart data={logicChartData} margin={{ top: 6, right: 16, left: 6, bottom: 4 }}>
-                            <CartesianGrid strokeDasharray="2 2" stroke="#21262d" />
-                            <XAxis dataKey="t_us" stroke="#8b949e" tick={{ fontSize: 10 }} tickFormatter={(v) => `${v}us`} />
+                            <CartesianGrid strokeDasharray="2 2" stroke="var(--surface-2)" />
+                            <XAxis dataKey="t_us" stroke="var(--ink-3)" tick={{ fontSize: 10 }} tickFormatter={(v) => `${v}us`} />
                             <YAxis
                               domain={[0, Math.max(2, activeChannels.length * 2)]}
                               ticks={activeChannels.map((_, i) => (activeChannels.length - 1 - i) * 2 + 0.5)}
@@ -2527,7 +2527,7 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                                 const idx = Math.round(activeChannels.length - 1 - (val - 0.5) / 2);
                                 return activeChannels[idx]?.label || '';
                               }}
-                              stroke="#94a3b8"
+                              stroke="var(--ink-3)"
                               tick={{ fontSize: 10, fontFamily: 'monospace' }}
                               width={48}
                             />
@@ -2536,8 +2536,8 @@ export default function EmbeddedIDEPanel({ onOpenValidation, activeMcu = "STM32F
                                 if (!active || !payload || payload.length === 0) return null;
                                 const row = payload[0].payload;
                                 return (
-                                  <div style={{ background: '#0d1117', border: '1px solid #30363d', padding: '0.4rem 0.6rem', fontSize: '0.7rem', fontFamily: 'monospace', borderRadius: '4px' }}>
-                                    <div style={{ color: '#38bdf8', marginBottom: '0.2rem' }}>t = {row.t_us} us | Word: {row.primary_hex}</div>
+                                  <div style={{ background: 'var(--surface-sunk)', border: '1px solid var(--line-strong)', padding: '0.4rem 0.6rem', fontSize: '0.7rem', fontFamily: 'monospace', borderRadius: '4px' }}>
+                                    <div style={{ color: 'var(--c-sky)', marginBottom: '0.2rem' }}>t = {row.t_us} us | Word: {row.primary_hex}</div>
                                     {activeChannels.map((ch, idx) => (
                                       <div key={ch.key} style={{ color: CHANNEL_COLORS[idx % CHANNEL_COLORS.length] }}>
                                         {ch.label}: {row[`_raw_${ch.key}`] === 1 ? 'HIGH (1)' : 'LOW (0)'}

@@ -23,12 +23,12 @@ const ALL_AGENTS = [
 ];
 
 const LEVEL_COLORS = {
-  INFO:  '#38bdf8',
-  DEBUG: '#94a3b8',
-  WARN:  '#fbbf24',
-  ERROR: '#ef4444',
-  PASS:  '#22c55e',
-  FAIL:  '#ef4444',
+  INFO:  'var(--c-sky)',
+  DEBUG: 'var(--ink-3)',
+  WARN:  'var(--c-amber)',
+  ERROR: 'var(--c-red)',
+  PASS:  'var(--c-green)',
+  FAIL:  'var(--c-red)',
 };
 
 function parsePipelineMessage(data) {
@@ -284,7 +284,7 @@ export default function RealTimeLogsPanel() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <div style={{
-            background: viewMode === 'telemetry' ? '#059669' : '#0284c7',
+            background: viewMode === 'telemetry' ? 'var(--c-green-deep)' : 'var(--c-sky)',
             padding: '6px',
             borderRadius: '6px',
             display: 'flex',
@@ -295,20 +295,20 @@ export default function RealTimeLogsPanel() {
           </div>
           <div>
             <h2 className="panel-title" style={{ marginBottom: 0, fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              Real-Time Logs & Telemetry
+              Live Logs
             </h2>
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
-              {viewMode === 'telemetry' ? 'Direct hardware ASCII stream from STM32F103 (SWD-RTT & Serial)' : 'AI Validation Agent pipeline execution events'}
+            <span style={{ fontSize: '0.72rem', color: 'var(--ink-3)' }}>
+              {viewMode === 'telemetry' ? 'Text sent by your board' : 'AI Validation Agent pipeline execution events'}
             </span>
           </div>
         </div>
 
         {/* View Switcher Tabs */}
-        <div style={{ display: 'flex', background: '#1e293b', borderRadius: '8px', padding: '3px', border: '1px solid #334155' }}>
+        <div style={{ display: 'flex', background: 'var(--surface-2)', borderRadius: '8px', padding: '3px', border: '1px solid var(--line-strong)' }}>
           <button
             onClick={() => setViewMode('telemetry')}
             style={{
-              background: viewMode === 'telemetry' ? '#059669' : 'transparent',
+              background: viewMode === 'telemetry' ? 'var(--c-green-deep)' : 'transparent',
               color: '#fff',
               border: 'none',
               borderRadius: '6px',
@@ -322,13 +322,13 @@ export default function RealTimeLogsPanel() {
             }}
           >
             <Cpu size={13} />
-            <span>Raw Board Telemetry ({boardTelemetry.length})</span>
+            <span>Board Output ({boardTelemetry.length})</span>
           </button>
           <button
             onClick={() => setViewMode('pipeline')}
             style={{
-              background: viewMode === 'pipeline' ? '#0284c7' : 'transparent',
-              color: '#fff',
+              background: viewMode === 'pipeline' ? 'var(--c-sky)' : 'transparent',
+              color: viewMode === 'pipeline' ? '#fff' : 'var(--ink-2)',
               border: 'none',
               borderRadius: '6px',
               padding: '4px 12px',
@@ -341,7 +341,7 @@ export default function RealTimeLogsPanel() {
             }}
           >
             <Terminal size={13} />
-            <span>Agent Pipeline Events</span>
+            <span>Agent Steps</span>
           </button>
         </div>
 
@@ -361,7 +361,7 @@ export default function RealTimeLogsPanel() {
               <option value="ALL">All Agents</option>
               {ALL_AGENTS.map(ag => (
                 <option key={ag.name} value={ag.name}>
-                  {connectedMap[ag.name] ? '🟢' : '⚪'} {ag.name}
+                  {connectedMap[ag.name] ? '' : '⚪'} {ag.name}
                 </option>
               ))}
             </select>
@@ -386,8 +386,8 @@ export default function RealTimeLogsPanel() {
           <button
             onClick={viewMode === 'telemetry' ? handleClearTelemetry : () => setPipelineLogs([])}
             style={{
-              padding: '0.25rem 0.6rem', borderRadius: '6px', border: '1px solid #475569',
-              background: '#1e293b', color: '#cbd5e1',
+              padding: '0.25rem 0.6rem', borderRadius: '6px', border: '1px solid var(--ink-3)',
+              background: 'var(--surface-2)', color: 'var(--ink-2)',
               fontSize: '0.72rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem'
             }}
           >
@@ -403,17 +403,17 @@ export default function RealTimeLogsPanel() {
           {/* Active Serial Monitor Channel Bar */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem', flexWrap: 'wrap',
-            background: 'rgba(30, 41, 59, 0.6)', padding: '5px 10px', borderRadius: '6px', border: '1px solid #334155'
+            background: 'rgba(255, 255, 255, 0.6)', padding: '5px 10px', borderRadius: '6px', border: '1px solid var(--line-strong)'
           }}>
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <Cpu size={13} color="#38bdf8" />
-              Serial Stream:
+            <span style={{ fontSize: '0.72rem', color: 'var(--ink-3)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+              <Cpu size={13} color="var(--c-sky)" />
+              Port:
             </span>
             <select
               value={serialConfig.port}
               onChange={(e) => updateSerialPort(e.target.value, serialConfig.baudrate)}
               style={{
-                background: '#0f172a', color: '#f8fafc', border: '1px solid #475569',
+                background: 'var(--surface-sunk)', color: 'var(--ink)', border: '1px solid var(--ink-3)',
                 borderRadius: '4px', padding: '2px 8px', fontSize: '0.75rem', cursor: 'pointer'
               }}
             >
@@ -426,12 +426,12 @@ export default function RealTimeLogsPanel() {
               )}
             </select>
 
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600 }}>Baud:</span>
+            <span style={{ fontSize: '0.72rem', color: 'var(--ink-3)', fontWeight: 600 }}>Baud:</span>
             <select
               value={serialConfig.baudrate}
               onChange={(e) => updateSerialPort(serialConfig.port, Number(e.target.value))}
               style={{
-                background: '#0f172a', color: '#f8fafc', border: '1px solid #475569',
+                background: 'var(--surface-sunk)', color: 'var(--ink)', border: '1px solid var(--ink-3)',
                 borderRadius: '4px', padding: '2px 8px', fontSize: '0.75rem', cursor: 'pointer'
               }}
             >
@@ -445,48 +445,48 @@ export default function RealTimeLogsPanel() {
             <span style={{
               fontSize: '0.7rem', padding: '2px 8px', borderRadius: '4px',
               background: serialConfig.connected ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-              color: serialConfig.connected ? '#4ade80' : '#f87171',
+              color: serialConfig.connected ? 'var(--c-green)' : 'var(--c-red)',
               fontWeight: 600, border: `1px solid ${serialConfig.connected ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.4)'}`
             }}>
-              {serialConfig.connected ? 'LISTENING 🟢' : 'SEARCHING ⚪'}
+              {serialConfig.connected ? 'LISTENING ' : 'SEARCHING ⚪'}
             </span>
           </div>
 
           {/* Quick Hardware Action Bar */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600 }}>Quick Commands:</span>
+            <span style={{ fontSize: '0.72rem', color: 'var(--ink-3)', fontWeight: 600 }}>Quick:</span>
             <button
               onClick={() => handleSendCommand('CMD:WIRE:PING:ALL')}
               disabled={sendingCmd}
-              style={{ background: '#1e293b', border: '1px solid #334155', color: '#38bdf8', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--line-strong)', color: 'var(--c-sky)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
             >
-              Wire Ping All
+              Check Wires
             </button>
             <button
               onClick={() => handleSendCommand('CMD:SCOPE:CAPTURE')}
               disabled={sendingCmd}
-              style={{ background: '#1e293b', border: '1px solid #334155', color: '#facc15', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--line-strong)', color: 'var(--c-amber)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
             >
               Scope ADC Burst
             </button>
             <button
               onClick={() => handleSendCommand('ADC_RAW:CH0')}
               disabled={sendingCmd}
-              style={{ background: '#1e293b', border: '1px solid #334155', color: '#4ade80', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--line-strong)', color: 'var(--c-green)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
             >
               ADC PA0 Raw
             </button>
             <button
               onClick={() => handleSendCommand('SPI_BURST:64')}
               disabled={sendingCmd}
-              style={{ background: '#1e293b', border: '1px solid #334155', color: '#cbd5e1', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--line-strong)', color: 'var(--ink-2)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
             >
               SPI 64B Loop
             </button>
             <button
               onClick={() => handleSendCommand('UART_PATTERN:0x55')}
               disabled={sendingCmd}
-              style={{ background: '#1e293b', border: '1px solid #334155', color: '#cbd5e1', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--line-strong)', color: 'var(--ink-2)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', cursor: 'pointer' }}
             >
               UART Echo 0x55
             </button>
@@ -494,15 +494,15 @@ export default function RealTimeLogsPanel() {
 
           {/* Raw Terminal Box */}
           <div style={{
-            flex: 1, background: '#090d16', borderRadius: '8px',
+            flex: 1, background: 'var(--surface-sunk)', borderRadius: '8px',
             padding: '0.75rem', overflowY: 'auto', maxHeight: '280px',
             fontFamily: 'Consolas, Monaco, "Courier New", monospace', fontSize: '0.78rem',
-            border: '1px solid #1e293b', color: '#e2e8f0',
+            border: '1px solid var(--surface-2)', color: 'var(--ink)',
             lineHeight: 1.45
           }}>
             {filteredTelemetry.length === 0 ? (
-              <div style={{ color: '#64748b', textAlign: 'center', padding: '2rem' }}>
-                Waiting for raw telemetry lines from target microcontroller...
+              <div style={{ color: 'var(--ink-3)', textAlign: 'center', padding: '2rem' }}>
+                Waiting for data from the board...
               </div>
             ) : (
               filteredTelemetry.map((item) => {
@@ -513,19 +513,19 @@ export default function RealTimeLogsPanel() {
                 return (
                   <div key={item.id} style={{
                     display: 'flex', gap: '0.6rem', padding: '2px 0',
-                    borderBottom: '1px solid rgba(255,255,255,0.03)'
+                    borderBottom: '1px solid rgba(14, 22, 38, 0.017)'
                   }}>
-                    <span style={{ color: '#475569', minWidth: '60px', flexShrink: 0 }}>
+                    <span style={{ color: 'var(--ink-3)', minWidth: '60px', flexShrink: 0 }}>
                       {item.timestamp}
                     </span>
                     <span style={{
-                      color: isCmd ? '#f59e0b' : '#38bdf8',
+                      color: isCmd ? 'var(--c-amber)' : 'var(--c-sky)',
                       fontWeight: 600, minWidth: '76px', flexShrink: 0
                     }}>
                       [{item.source}]
                     </span>
                     <span style={{
-                      color: isPass ? '#4ade80' : isFail ? '#f87171' : isCmd ? '#facc15' : '#e2e8f0',
+                      color: isPass ? 'var(--c-green)' : isFail ? 'var(--c-red)' : isCmd ? 'var(--c-amber)' : 'var(--ink)',
                       wordBreak: 'break-all', flex: 1
                     }}>
                       {item.line}
@@ -548,8 +548,8 @@ export default function RealTimeLogsPanel() {
               value={commandInput}
               onChange={(e) => setCommandInput(e.target.value)}
               style={{
-                flex: 1, background: '#1e293b', border: '1px solid #475569',
-                borderRadius: '6px', padding: '0.4rem 0.8rem', color: '#f8fafc',
+                flex: 1, background: 'var(--surface-2)', border: '1px solid var(--ink-3)',
+                borderRadius: '6px', padding: '0.4rem 0.8rem', color: 'var(--ink)',
                 fontSize: '0.8rem', fontFamily: 'monospace'
               }}
             />
@@ -557,7 +557,7 @@ export default function RealTimeLogsPanel() {
               type="submit"
               disabled={sendingCmd || !commandInput.trim()}
               style={{
-                background: '#059669', color: '#fff', border: 'none',
+                background: 'var(--c-green-deep)', color: '#fff', border: 'none',
                 borderRadius: '6px', padding: '0.4rem 1rem', fontSize: '0.8rem',
                 fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.35rem'
               }}
@@ -575,9 +575,9 @@ export default function RealTimeLogsPanel() {
             {ALL_AGENTS.map(ag => (
               <span key={ag.name} style={{
                 fontSize: '0.65rem', padding: '0.1rem 0.4rem', borderRadius: '8px',
-                background: connectedMap[ag.name] ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.04)',
-                color: connectedMap[ag.name] ? '#4ade80' : '#475569',
-                border: `1px solid ${connectedMap[ag.name] ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)'}`,
+                background: connectedMap[ag.name] ? 'rgba(34,197,94,0.12)' : 'rgba(14, 22, 38, 0.022)',
+                color: connectedMap[ag.name] ? 'var(--c-green)' : 'var(--ink-3)',
+                border: `1px solid ${connectedMap[ag.name] ? 'rgba(34,197,94,0.3)' : 'rgba(14, 22, 38, 0.044)'}`,
               }}>
                 {ag.ip}
               </span>
@@ -586,43 +586,43 @@ export default function RealTimeLogsPanel() {
 
           {/* Pipeline Log terminal */}
           <div style={{
-            flex: 1, background: '#0f172a', borderRadius: '6px',
+            flex: 1, background: 'var(--surface-sunk)', borderRadius: '6px',
             padding: '0.5rem', overflowY: 'auto', maxHeight: '300px',
             fontFamily: 'monospace', fontSize: '0.78rem',
-            border: '1px solid rgba(255,255,255,0.08)'
+            border: '1px solid rgba(14, 22, 38, 0.044)'
           }}>
             {filteredPipelineLogs.length === 0 ? (
-              <div style={{ color: '#475569', textAlign: 'center', padding: '1rem' }}>
-                No pipeline events yet — run a validation regression to view agent execution steps...
+              <div style={{ color: 'var(--ink-3)', textAlign: 'center', padding: '1rem' }}>
+                Nothing yet. Run tests to see the steps here.
               </div>
             ) : (
               filteredPipelineLogs.map((log, idx) => (
                 <div key={idx} style={{
                   display: 'flex', gap: '0.6rem', padding: '0.2rem 0',
-                  borderBottom: '1px solid rgba(255,255,255,0.04)',
+                  borderBottom: '1px solid rgba(14, 22, 38, 0.022)',
                   alignItems: 'flex-start'
                 }}>
-                  <span style={{ color: '#475569', minWidth: '72px', fontSize: '0.72rem', flexShrink: 0 }}>
+                  <span style={{ color: 'var(--ink-3)', minWidth: '72px', fontSize: '0.72rem', flexShrink: 0 }}>
                     {log.timestamp}
                   </span>
                   <span style={{
-                    color: '#60a5fa', minWidth: '88px', fontSize: '0.72rem',
+                    color: 'var(--c-blue)', minWidth: '88px', fontSize: '0.72rem',
                     fontWeight: 600, flexShrink: 0, overflow: 'hidden',
                     textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                   }}>
                     [{log.agent.replace(' Agent', '')}]
                   </span>
-                  <span style={{ color: '#334155', minWidth: '42px', fontSize: '0.7rem', flexShrink: 0 }}>
+                  <span style={{ color: 'var(--line-strong)', minWidth: '42px', fontSize: '0.7rem', flexShrink: 0 }}>
                     {log.ip}
                   </span>
                   <span style={{
-                    color: LEVEL_COLORS[log.level] || '#e2e8f0',
+                    color: LEVEL_COLORS[log.level] || 'var(--ink)',
                     minWidth: '42px', fontWeight: 700, fontSize: '0.7rem', flexShrink: 0
                   }}>
                     {log.level}
                   </span>
                   <span style={{
-                    color: LEVEL_COLORS[log.level] || '#94a3b8',
+                    color: LEVEL_COLORS[log.level] || 'var(--ink-3)',
                     flex: 1, wordBreak: 'break-all', lineHeight: 1.4
                   }}>
                     {log.message}
@@ -640,7 +640,7 @@ export default function RealTimeLogsPanel() {
                           borderRadius: '4px',
                           border: '1px solid rgba(239, 68, 68, 0.4)',
                           background: 'rgba(239, 68, 68, 0.18)',
-                          color: '#f87171',
+                          color: 'var(--c-red)',
                           fontSize: '0.65rem',
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -651,7 +651,7 @@ export default function RealTimeLogsPanel() {
                         }}
                         title="Run AI Root Cause Analysis on this error"
                       >
-                        ⚡ Diagnose
+                        Ask AI
                       </button>
                     )}
                   </span>

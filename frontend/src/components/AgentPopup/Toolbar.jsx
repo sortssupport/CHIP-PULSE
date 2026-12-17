@@ -21,14 +21,14 @@ export default function Toolbar({ onRun, onStop, isRunning, mode, setMode, conne
           </div>
           <div>
             <h2 style={{ fontSize: '1.25rem', fontWeight: 600, margin: 0 }}>{title}</h2>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>AI-Powered BSP Testing Pipeline</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>AI testing</span>
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 0.85rem', borderRadius: 'var(--radius-md)', background: 'rgba(34,197,94,0.1)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.3)', fontWeight: 600, fontSize: '0.825rem' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-            <span>Real Hardware Mode</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 0.85rem', borderRadius: 'var(--radius-md)', background: 'rgba(34,197,94,0.1)', color: 'var(--c-green)', border: '1px solid rgba(34,197,94,0.3)', fontWeight: 600, fontSize: '0.825rem' }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--c-green)', display: 'inline-block' }} />
+            <span>Real board</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-primary)', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
@@ -50,7 +50,7 @@ export default function Toolbar({ onRun, onStop, isRunning, mode, setMode, conne
                 onClick={() => fileInputRef.current?.click()}
                 title="Upload Specification Document"
               >
-                <Upload size={16} /> {uploadedFileName ? uploadedFileName : "Upload Spec"}
+                <Upload size={16} /> {uploadedFileName ? uploadedFileName : "Add File"}
               </button>
             </div>
           )}
@@ -83,7 +83,7 @@ export default function Toolbar({ onRun, onStop, isRunning, mode, setMode, conne
         <div style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(0,0,0,0.6)',
+          background: 'rgba(14, 22, 38, 0.27)',
           zIndex: 9999,
           display: 'flex',
           justifyContent: 'center',
@@ -97,7 +97,7 @@ export default function Toolbar({ onRun, onStop, isRunning, mode, setMode, conne
             padding: '1.5rem',
             maxWidth: '500px',
             width: '100%',
-            boxShadow: '0 20px 25px -5px rgba(0,0,0,0.5)'
+            boxShadow: '0 20px 25px -5px rgba(14, 22, 38, 0.225)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <h3 style={{ margin: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -111,13 +111,13 @@ export default function Toolbar({ onRun, onStop, isRunning, mode, setMode, conne
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.85rem' }}>
               <div style={{ background: 'var(--bg-primary)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                 <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>Operating Mode</div>
-                <div style={{ fontWeight: 600, color: '#22c55e', marginTop: '2px' }}>Real Hardware Connected Mode</div>
+                <div style={{ fontWeight: 600, color: 'var(--c-green)', marginTop: '2px' }}>Real Hardware Connected Mode</div>
               </div>
 
               <div style={{ background: 'var(--bg-primary)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                 <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>Telemetry Link &amp; State</div>
-                <div style={{ fontWeight: 600, color: connected ? '#22c55e' : '#f59e0b', marginTop: '2px' }}>
-                  {connected ? '🟢 WebSocket & Serial Bridge Connected' : '🟡 Awaiting Agent Connection'}
+                <div style={{ fontWeight: 600, color: connected ? 'var(--c-green)' : 'var(--c-amber)', marginTop: '2px' }}>
+                  {connected ? 'WebSocket & Serial Bridge Connected' : 'Awaiting Agent Connection'}
                 </div>
               </div>
 

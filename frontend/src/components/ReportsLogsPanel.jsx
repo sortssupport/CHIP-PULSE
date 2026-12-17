@@ -72,9 +72,9 @@ export default function ReportsLogsPanel() {
     <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', height: '100%', position: 'relative' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <h2 className="panel-title" style={{ fontSize: '0.95rem', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <FileText size={18} color="var(--accent-color)" /> Reports &amp; Analysis
+          <FileText size={18} color="var(--accent-color)" /> Reports
         </h2>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Quick Exports &amp; Insights</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Download &amp; compare</span>
       </div>
 
       {feedback && (
@@ -83,8 +83,8 @@ export default function ReportsLogsPanel() {
           top: '0.5rem',
           right: '0.75rem',
           background: 'rgba(34, 197, 94, 0.15)',
-          border: '1px solid #22c55e',
-          color: '#4ade80',
+          border: '1px solid var(--c-green)',
+          color: 'var(--c-green)',
           padding: '0.2rem 0.6rem',
           borderRadius: '4px',
           fontSize: '0.72rem',
@@ -105,7 +105,7 @@ export default function ReportsLogsPanel() {
           style={{ padding: '0.6rem 0.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', borderRadius: 'var(--radius-md)' }}
         >
           <FileText size={20} color="var(--accent-color)" />
-          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>Validation Report (PDF)</span>
+          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>PDF Report</span>
         </button>
         
         <button 
@@ -115,7 +115,7 @@ export default function ReportsLogsPanel() {
           style={{ padding: '0.6rem 0.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', borderRadius: 'var(--radius-md)' }}
         >
           <Download size={20} color="var(--status-running)" />
-          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>Download All Logs</span>
+          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>All Logs</span>
         </button>
         
         <button 
@@ -125,7 +125,7 @@ export default function ReportsLogsPanel() {
           style={{ padding: '0.6rem 0.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', borderRadius: 'var(--radius-md)' }}
         >
           <FileDown size={20} color="var(--status-pass)" />
-          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>Export Results (CSV)</span>
+          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>CSV File</span>
         </button>
 
         <button 
@@ -135,7 +135,7 @@ export default function ReportsLogsPanel() {
           style={{ padding: '0.6rem 0.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', borderRadius: 'var(--radius-md)' }}
         >
           <BarChart2 size={20} color="var(--status-blocked)" />
-          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>Trend Analysis</span>
+          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>Trends</span>
         </button>
 
         <button
@@ -144,8 +144,8 @@ export default function ReportsLogsPanel() {
           title="Export standard CI/CD JUnit XML from live agent test runs"
           style={{ padding: '0.6rem 0.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', borderRadius: 'var(--radius-md)' }}
         >
-          <FileCode size={20} color="#38bdf8" />
-          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>Export JUnit XML</span>
+          <FileCode size={20} color="var(--c-sky)" />
+          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>JUnit File</span>
         </button>
 
         <input
@@ -161,15 +161,15 @@ export default function ReportsLogsPanel() {
           title="Upload a baseline JSON run snapshot to detect regressions vs live runs"
           style={{ padding: '0.6rem 0.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', borderRadius: 'var(--radius-md)' }}
         >
-          <GitCompare size={20} color="#a855f7" />
-          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>Compare Baseline JSON</span>
+          <GitCompare size={20} color="var(--c-violet)" />
+          <span style={{ fontSize: '0.75rem', textAlign: 'center', fontWeight: 500 }}>Compare Runs</span>
         </button>
       </div>
 
       {baselineDiff && (
         <div style={{
           padding: '0.55rem 0.65rem', borderRadius: '6px', background: 'var(--bg-secondary)',
-          border: `1px solid ${baselineDiff.regressions.length > 0 ? '#ef4444' : '#22c55e'}`,
+          border: `1px solid ${baselineDiff.regressions.length > 0 ? 'var(--c-red)' : 'var(--c-green)'}`,
           fontSize: '0.74rem'
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 700 }}>
@@ -182,21 +182,21 @@ export default function ReportsLogsPanel() {
             </button>
           </div>
           <div style={{ marginTop: '0.25rem', display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <span style={{ color: baselineDiff.regressions.length > 0 ? '#f87171' : '#94a3b8' }}>
-              Regressions: <strong>{baselineDiff.regressions.length}</strong>
+            <span style={{ color: baselineDiff.regressions.length > 0 ? 'var(--c-red)' : 'var(--ink-3)' }}>
+              New failures: <strong>{baselineDiff.regressions.length}</strong>
             </span>
-            <span style={{ color: '#4ade80' }}>
+            <span style={{ color: 'var(--c-green)' }}>
               Fixed: <strong>{baselineDiff.fixed.length}</strong>
             </span>
-            <span style={{ color: '#f59e0b' }}>
-              Newly Blocked: <strong>{baselineDiff.newlyBlocked.length}</strong>
+            <span style={{ color: 'var(--c-amber)' }}>
+              New blocked: <strong>{baselineDiff.newlyBlocked.length}</strong>
             </span>
             <span style={{ color: 'var(--text-secondary)' }}>
-              Unchanged Pass: <strong>{baselineDiff.unchangedPass}</strong>
+              Still passing: <strong>{baselineDiff.unchangedPass}</strong>
             </span>
           </div>
           {baselineDiff.regressions.length > 0 && (
-            <div style={{ marginTop: '0.25rem', color: '#fca5a5', fontFamily: 'monospace', fontSize: '0.68rem' }}>
+            <div style={{ marginTop: '0.25rem', color: 'var(--c-red)', fontFamily: 'monospace', fontSize: '0.68rem' }}>
               {baselineDiff.regressions.slice(0, 4).map((r) => r.key).join(', ')}
             </div>
           )}
@@ -209,7 +209,7 @@ export default function ReportsLogsPanel() {
         title="Open Real-time AI Root Cause Analysis and Debugger"
         style={{ width: '100%', padding: '0.5rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', marginTop: 'auto' }}
       >
-        <Search size={15} /> Advanced Failure Analysis
+        <Search size={15} /> Explain Failures
       </button>
     </div>
   );

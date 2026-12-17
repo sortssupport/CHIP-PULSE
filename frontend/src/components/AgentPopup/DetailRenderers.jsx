@@ -306,7 +306,7 @@ export const FullScheduler = (d) => (
 
     {d.completed > 0 && d.completed === d.total && (
 
-      <div className="detail-card" style={{ marginTop: '1rem', background: 'rgba(34, 197, 94, 0.1)', borderColor: '#22c55e', color: 'var(--status-pass)' }}>
+      <div className="detail-card" style={{ marginTop: '1rem', background: 'rgba(34, 197, 94, 0.1)', borderColor: 'var(--c-green)', color: 'var(--status-pass)' }}>
 
         <strong>Status:</strong> Execution Schedule Complete ({d.completed} of {d.total} tests executed)
 
@@ -316,7 +316,7 @@ export const FullScheduler = (d) => (
 
     {d.current_test_name && (
 
-      <div className="detail-card" style={{ marginTop: '1rem', background: 'rgba(59, 130, 246, 0.1)', borderColor: '#3b82f6' }}>
+      <div className="detail-card" style={{ marginTop: '1rem', background: 'rgba(59, 130, 246, 0.1)', borderColor: 'var(--c-blue)' }}>
 
         <strong>Currently Running:</strong> <span className="preview-mono">{d.current_test_name}</span>
 
@@ -348,7 +348,7 @@ export const FullExecutor = (d) => {
 
           <span className="badge badge-primary" style={{ background: 'rgba(34, 197, 94, 0.15)', color: 'var(--status-pass)', border: '1px solid var(--status-pass)' }}>
 
-            ✓ {d.tests_executed || 'All'} Tests Executed
+            {d.tests_executed || 'All'} Tests Executed
 
           </span>
 
@@ -360,15 +360,15 @@ export const FullExecutor = (d) => {
 
         <div className="console-row"><span style={{ color: 'var(--text-secondary)' }}>Test:</span> {d.current_test_name || (isComplete ? 'All Test Cases Completed' : 'Idle')}</div>
 
-        {d.stimulus_sent && <div className="console-row" style={{ color: '#60a5fa' }}>TX &gt; {d.stimulus_sent}</div>}
+        {d.stimulus_sent && <div className="console-row" style={{ color: 'var(--c-blue)' }}>TX &gt; {d.stimulus_sent}</div>}
 
-        {d.response_received && <div className="console-row" style={{ color: '#34d399' }}>RX &lt; {d.response_received}</div>}
+        {d.response_received && <div className="console-row" style={{ color: 'var(--c-green)' }}>RX &lt; {d.response_received}</div>}
 
         {d.rtt_ms != null && d.rtt_ms > 0 && <div className="console-row" style={{ color: 'var(--status-blocked)' }}>[RTT: {d.rtt_ms}ms]</div>}
 
         {isComplete && !d.stimulus_sent && (
 
-          <div className="console-row" style={{ color: '#34d399' }}>Hardware test run finished. All telemetry packets captured and passed to Evaluation stage.</div>
+          <div className="console-row" style={{ color: 'var(--c-green)' }}>Hardware test run finished. All telemetry packets captured and passed to Evaluation stage.</div>
 
         )}
 
@@ -638,7 +638,7 @@ export const FullAnomaly = (d) => (
 
             <div className="detail-list-header">
 
-              <span style={{ fontWeight: 600, color: 'var(--status-blocked)' }}>⚠ {a.metric}</span>
+              <span style={{ fontWeight: 600, color: 'var(--status-blocked)' }}>{a.metric}</span>
 
               <span className="preview-mono" style={{ fontSize: '0.75rem' }}>Value: {a.value}</span>
 
@@ -770,7 +770,7 @@ export const FullRootCause = (d) => (
 
   <div className="detail-full">
 
-    <h4>Root Cause Analysis</h4>
+    <h4>Why It Failed</h4>
 
     {!d.root_cause && d.message ? (
 

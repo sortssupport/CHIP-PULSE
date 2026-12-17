@@ -36,7 +36,7 @@ export default function AgentsGrid({ onAgentClick }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', padding: '0 0.5rem' }}>
         <h2 className="panel-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Cpu size={20} /> IP / Interface Agents
+          <Cpu size={20} /> Test Agents
         </h2>
         <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '2px' }}>
           {Object.keys(CATEGORIES).map(tab => (
@@ -45,12 +45,12 @@ export default function AgentsGrid({ onAgentClick }) {
               onClick={() => setActiveTab(tab)}
               style={{
                 background: activeTab === tab ? 'rgba(59, 130, 246, 0.12)' : 'transparent',
-                color: activeTab === tab ? '#3b82f6' : 'var(--text-secondary)',
+                color: activeTab === tab ? 'var(--c-blue)' : 'var(--text-secondary)',
                 border: 'none',
-                borderBottom: activeTab === tab ? '3px solid #3b82f6' : '3px solid transparent',
+                borderBottom: activeTab === tab ? '3px solid var(--c-blue)' : '3px solid transparent',
                 textDecoration: 'underline',
                 textUnderlineOffset: '6px',
-                textDecorationColor: activeTab === tab ? '#3b82f6' : 'rgba(255,255,255,0.2)',
+                textDecorationColor: activeTab === tab ? 'var(--c-blue)' : 'rgba(14, 22, 38, 0.11)',
                 padding: '0.5rem 1.25rem',
                 borderRadius: '6px 6px 0 0',
                 cursor: 'pointer',
@@ -60,7 +60,7 @@ export default function AgentsGrid({ onAgentClick }) {
                 outline: 'none'
               }}
             >
-              {tab}
+              {tab === 'Multi Media' ? 'Display' : tab}
             </button>
           ))}
         </div>
